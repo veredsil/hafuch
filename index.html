@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הפוך על הפוך</title>
+<meta name="description" content="מקליטים משפט, שומעים אותו מהסוף להתחלה, ומנסים להגיד אותו הפוך.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הפוך על הפוך">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11131c" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%235b4bd6'/%3E%3Cpath d='M60 90 L110 60 L110 120 Z' fill='white' transform='rotate(180 90 90)'/%3E%3Ccircle cx='125' cy='90' r='16' fill='%23ff5a4e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@600;800&display=swap">
+<style>
+/* Layout: one narrow column of numbered steps; the reversed sound is the hero, drawn as a mirrored waveform. */
+:root {
+  --bg: #eef0f6;
+  --surface: #ffffff;
+  --ink: #171a2b;
+  --muted: #5d6276;
+  --line: #dadced;
+  --rec: #e5443a;
+  --fwd: #5b4bd6;      /* the original direction */
+  --rev: #d9730d;      /* the reversed direction */
+  --good: #1e8e5a;
+  --close: #c98200;
+  --miss: #cc3a3a;
+  --on-accent: #ffffff;
+  --font-display: "Rubik", "Arial Hebrew", system-ui, sans-serif;
+  --font-body: "Assistant", "Arial Hebrew", -apple-system, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11131c;
+    --surface: #1b1e2b;
+    --ink: #eceef7;
+    --muted: #9da2b8;
+    --line: #2d3144;
+    --rec: #ff5a4e;
+    --fwd: #9b8cff;
+    --rev: #ffa24a;
+    --good: #3cc985;
+    --close: #f0b23c;
+    --miss: #ff6b6b;
+    --on-accent: #14161f;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 {
+  font: 800 2.2rem/1 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
+.lede { margin: 0; color: var(--muted); font-size: 0.98rem; max-width: 34em; text-wrap: pretty; }
+
+.seg {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  font: 600 0.85rem var(--font-body);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; margin-inline-end: 6px; }
+
+.step {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 14px;
+  transition: opacity .25s;
+}
+.step[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.step-head { display: flex; gap: 12px; align-items: flex-start; }
+.num {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--bg);
+  font: 800 0.95rem var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.step h2 { font: 600 1.25rem/1.25 var(--font-display); margin: 2px 0 2px; }
+.step p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+.rec {
+  appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
+  display: flex; align-items: center; gap: 14px; text-align: start; padding: 0;
+  font: inherit; width: 100%;
+}
+.rec-dot { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; }
+.rec-dot .halo {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: var(--rec); opacity: .22;
+  transform: scale(var(--lvl, 1)); transition: transform 80ms linear;
+}
+.rec-dot .core {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--rec);
+  display: grid; place-items: center; position: relative;
+}
+.rec-dot .core::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: border-radius .15s; }
+.rec.on .rec-dot .core::after { border-radius: 3px; }
+.rec-text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.rec-title { font-weight: 700; font-size: 1.05rem; }
+.rec-time { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--rec); }
+.rec:focus-visible, .play:focus-visible, .seg button:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--fwd); outline-offset: 3px; border-radius: 12px;
+}
+
+.clip { display: flex; flex-direction: column; gap: 10px; }
+.wave { width: 100%; height: 64px; display: block; direction: ltr; }
+.plays { display: flex; gap: 8px; flex-wrap: wrap; }
+.play {
+  appearance: none; cursor: pointer;
+  border: 1.5px solid var(--line); background: transparent; color: var(--ink);
+  border-radius: 14px; padding: 9px 14px;
+  font: 600 0.95rem var(--font-body);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.play.main { flex: 1; min-width: 0; justify-content: center; }
+.play .ico { width: 14px; height: 14px; flex: none; }
+.play.fwd { border-color: color-mix(in srgb, var(--fwd) 45%, transparent); }
+.play.rev { border-color: var(--rev); color: var(--rev); }
+.play.rev.main { background: var(--rev); color: var(--on-accent); }
+.play.fwd.main { background: var(--fwd); color: var(--on-accent); border-color: var(--fwd); }
+.play[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.status { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 16px; color: var(--muted); }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--fwd); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result { --tone: var(--line); border: 2px solid var(--tone); }
+.result-top { display: flex; gap: 16px; align-items: center; }
+.ring { width: 92px; height: 92px; flex: none; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .val { stroke: var(--tone); transition: stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.9rem var(--font-display); font-variant-numeric: tabular-nums; }
+.verdict { font: 600 1.25rem/1.25 var(--font-display); margin: 0; text-wrap: balance; }
+.rows { display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+.row { display: flex; justify-content: space-between; gap: 12px; }
+.row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.btns { display: flex; gap: 8px; }
+.btn {
+  flex: 1; appearance: none; cursor: pointer; border-radius: 14px; padding: 11px 14px;
+  font: 700 1rem var(--font-body); border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+}
+.btn.primary { background: var(--ink); color: var(--bg); }
+
+.note { font-size: 0.82rem; color: var(--muted); margin: 0; text-wrap: pretty; }
+.error {
+  background: color-mix(in srgb, var(--miss) 12%, var(--surface));
+  color: var(--ink); border-radius: 16px; padding: 12px 14px; font-size: 0.95rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>הפוך על <span class="flip">הפוך</span></h1>
+    </div>
+    <div class="seg" role="group" aria-label="רמת קושי">
+      <button type="button" data-level="easy">קל</button>
+      <button type="button" data-level="normal">רגיל</button>
+      <button type="button" data-level="hard">קשה</button>
+    </div>
+  </header>
+  <p class="lede">אומרים משפט, שומעים אותו מהסוף להתחלה, ומנסים לחקות את הג׳יבריש. אם הצלחתם, הניסיון שלכם מתהפך בחזרה למשפט המקורי.</p>
+
+  <div id="error" class="error" hidden></div>
+
+  <section class="step" id="step1">
+    <div class="step-head">
+      <span class="num">1</span>
+      <div>
+        <h2>מקליטים משפט</h2>
+        <p>מילה או משפט קצר, עד 10 שניות. כדאי להתחיל ב־2–3 מילים.</p>
+      </div>
+    </div>
+    <button type="button" class="rec" id="rec1">
+      <span class="rec-dot"><span class="halo"></span><span class="core"></span></span>
+      <span class="rec-text">
+        <span class="rec-title">להקליט</span>
+        <span class="bar" hidden><i></i></span>
+        <span class="rec-time" hidden></span>
+      </span>
+    </button>
+    <div class="clip" id="clip1" hidden>
+      <canvas class="wave" id="wave1" aria-label="צורת הגל של המשפט"></canvas>
+      <div class="plays">
+        <button type="button" class="play fwd" data-clip="original">
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>רגיל
+        </button>
+        <button type="button" class="play rev main" data-clip="originalReversed">
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>להשמיע הפוך
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="step" id="step2" aria-disabled="true">
+    <div class="step-head">
+      <span class="num">2</span>
+      <div>
+        <h2>אומרים את זה הפוך</h2>
+        <p>הקשיבו להקלטה ההפוכה כמה פעמים וחקו אותה בקול. הבדיקה מתחילה מיד כשעוצרים.</p>
+      </div>
+    </div>
+    <button type="button" class="rec" id="rec2">
+      <span class="rec-dot"><span class="halo"></span><span class="core"></span></span>
+      <span class="rec-text">
+        <span class="rec-title">להקליט ניסיון</span>
+        <span class="bar" hidden><i></i></span>
+        <span class="rec-time" hidden></span>
+      </span>
+    </button>
+    <div class="clip" id="clip2" hidden>
+      <canvas class="wave" id="wave2" aria-label="צורת הגל של הניסיון"></canvas>
+      <div class="plays">
+        <button type="button" class="play rev" data-clip="attempt">
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>כמו שהקלטתי
+        </button>
+        <button type="button" class="play fwd main" data-clip="attemptReversed">
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>הפוך (אמור להישמע כמו המקור)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="step status" id="checking" hidden><span class="spinner"></span>בודק אם זה התהפך נכון…</div>
+
+  <section class="step result" id="result" hidden>
+    <div class="result-top">
+      <div class="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="10"/>
+          <circle class="val" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+        </svg>
+        <b id="score">0</b>
+      </div>
+      <div>
+        <p class="verdict" id="verdict"></p>
+        <p class="note">ציון מתוך 100</p>
+      </div>
+    </div>
+    <div class="rows">
+      <div class="row"><span>הכיוון נכון (הפוך מנצח את רגיל)</span><span id="rRel"></span></div>
+      <div class="row"><span>דמיון לצליל המקורי</span><span id="rAbs"></span></div>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn primary" id="again">לנסות שוב</button>
+      <button type="button" class="btn" id="fresh">משפט חדש</button>
+    </div>
+    <p class="note">הבדיקה משווה צלילים, לא מילים: ספארי לא יודע לתמלל הקלטה שמורה. אם הציון נראה קשוח מדי, עברו לרמה „קל”.</p>
+  </section>
+</main>
+
+<script>
+// ===== DSP: resampling, reversing, MFCC + DTW comparison =====
+const DSP = (() => {
+  const SR = 16000, FRAME = 512, HOP = 256, MELS = 26, COEFS = 13;
+
+  function resample(x, from, to = SR) {
+    if (from === to) return Float32Array.from(x);
+    const ratio = from / to;
+    // Moving average as a cheap anti-alias filter before decimating.
+    const k = Math.max(1, Math.round(ratio));
+    let src = x;
+    if (k > 1) {
+      src = new Float32Array(x.length);
+      let acc = 0;
+      for (let i = 0; i < x.length; i++) {
+        acc += x[i];
+        if (i >= k) acc -= x[i - k];
+        src[i] = acc / Math.min(i + 1, k);
+      }
+    }
+    const n = Math.floor(src.length / ratio);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const p = i * ratio, j = Math.floor(p), f = p - j;
+      out[i] = src[j] * (1 - f) + (src[j + 1] ?? src[j]) * f;
+    }
+    return out;
+  }
+
+  function reverse(x) {
+    const n = x.length, out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = x[n - 1 - i];
+    return out;
+  }
+
+  function normalize(x, target = 0.9, maxGain = 8) {
+    let peak = 0;
+    for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    const g = peak > 0 ? Math.min(target / peak, maxGain) : 1;
+    const out = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++) out[i] = x[i] * g;
+    return out;
+  }
+
+  function waveform(x, bins = 64) {
+    const size = Math.max(1, Math.floor(x.length / bins));
+    const out = [];
+    for (let s = 0; s < x.length && out.length < bins; s += size) {
+      let p = 0;
+      for (let i = s; i < Math.min(x.length, s + size); i++) p = Math.max(p, Math.abs(x[i]));
+      out.push(p);
+    }
+    const top = Math.max(...out, 1e-9);
+    return out.map(v => v / top);
+  }
+
+  function trimSilence(x) {
+    const win = 320;
+    if (x.length < win * 3) return x;
+    const rms = [];
+    for (let i = 0; i + win <= x.length; i += win) {
+      let s = 0;
+      for (let j = i; j < i + win; j++) s += x[j] * x[j];
+      rms.push(Math.sqrt(s / win));
+    }
+    const top = Math.max(...rms);
+    const th = Math.max(top * 0.1, 0.003);
+    const first = rms.findIndex(v => v > th);
+    let last = -1;
+    for (let i = rms.length - 1; i >= 0; i--) if (rms[i] > th) { last = i; break; }
+    if (first < 0) return x;
+    return x.subarray(Math.max(0, first - 1) * win, Math.min(x.length, (last + 2) * win));
+  }
+
+  // In-place radix-2 FFT.
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2;
+          const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti;
+          re[a] += tr; im[a] += ti;
+          const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+        }
+      }
+    }
+  }
+
+  const HALF = FRAME / 2;
+  const hann = Float32Array.from({ length: FRAME }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FRAME));
+  const melFilters = (() => {
+    const hz2mel = f => 2595 * Math.log10(1 + f / 700);
+    const mel2hz = m => 700 * (10 ** (m / 2595) - 1);
+    const lo = hz2mel(80), hi = hz2mel(SR / 2);
+    const pts = Array.from({ length: MELS + 2 }, (_, i) => mel2hz(lo + (hi - lo) * i / (MELS + 1)) * FRAME / SR);
+    return Array.from({ length: MELS }, (_, m) => {
+      const [l, c, r] = [pts[m], pts[m + 1], pts[m + 2]];
+      return Float32Array.from({ length: HALF }, (_, k) =>
+        k <= l || k >= r ? 0 : k <= c ? (k - l) / (c - l) : (r - k) / (r - c));
+    });
+  })();
+  const dct = Array.from({ length: COEFS }, (_, k) =>
+    Float32Array.from({ length: MELS }, (_, n) => Math.cos(Math.PI * k * (n + 0.5) / MELS)));
+
+  function mfcc(input) {
+    if (input.length < FRAME) return [];
+    const x = Float32Array.from(input);
+    for (let i = x.length - 1; i > 0; i--) x[i] -= 0.97 * x[i - 1];
+    const frames = [];
+    const re = new Float32Array(FRAME), im = new Float32Array(FRAME), power = new Float32Array(HALF);
+    const logMel = new Float32Array(MELS);
+    for (let s = 0; s + FRAME <= x.length; s += HOP) {
+      for (let i = 0; i < FRAME; i++) { re[i] = x[s + i] * hann[i]; im[i] = 0; }
+      fft(re, im);
+      for (let k = 0; k < HALF; k++) power[k] = re[k] * re[k] + im[k] * im[k];
+      for (let m = 0; m < MELS; m++) {
+        let e = 0; const f = melFilters[m];
+        for (let k = 0; k < HALF; k++) e += f[k] * power[k];
+        logMel[m] = Math.log(Math.max(e, 1e-10));
+      }
+      const c = new Float32Array(COEFS - 1);
+      for (let k = 1; k < COEFS; k++) {
+        let v = 0; const d = dct[k];
+        for (let n = 0; n < MELS; n++) v += d[n] * logMel[n];
+        c[k - 1] = v;
+      }
+      frames.push(c);
+    }
+    if (frames.length < 2) return frames;
+    const dims = frames[0].length;
+    for (let d = 0; d < dims; d++) {
+      let mean = 0;
+      for (const f of frames) mean += f[d];
+      mean /= frames.length;
+      let v = 0;
+      for (const f of frames) { f[d] -= mean; v += f[d] * f[d]; }
+      const std = Math.max(Math.sqrt(v / frames.length), 1e-6);
+      for (const f of frames) f[d] /= std;
+    }
+    return frames;
+  }
+
+  function dtw(a, b) {
+    const n = a.length, m = b.length;
+    if (!n || !m) return Infinity;
+    let prev = new Float64Array(m + 1).fill(Infinity), curr = new Float64Array(m + 1);
+    prev[0] = 0;
+    for (let i = 1; i <= n; i++) {
+      curr[0] = Infinity;
+      const ai = a[i - 1];
+      for (let j = 1; j <= m; j++) {
+        const bj = b[j - 1];
+        let s = 0;
+        for (let d = 0; d < ai.length; d++) { const t = ai[d] - bj[d]; s += t * t; }
+        const c = Math.sqrt(s);
+        curr[j] = Math.min(prev[j - 1] + 2 * c, prev[j] + c, curr[j - 1] + c);
+      }
+      [prev, curr] = [curr, prev];
+    }
+    return prev[m] / (n + m);
+  }
+
+  const clamp = v => Math.min(1, Math.max(0, v));
+
+  // All inputs are 16 kHz Float32Arrays.
+  // original: the phrase. attempt: the imitation as recorded (should sound like the reversed phrase).
+  function compare(original, attempt) {
+    const fo = mfcc(trimSilence(original));
+    const fa = mfcc(trimSilence(attempt));
+    if (fo.length < 6 || fa.length < 6) return { score: 0, good: Infinity, wrong: Infinity };
+    const faRev = fa.slice().reverse();   // reversing frames ≈ reversing the audio
+    const good = dtw(fo, faRev);          // attempt flipped back: should match the original
+    const wrong = dtw(fo, fa);            // same sounds in the wrong order: the baseline to beat
+    const lenRatio = Math.min(fo.length, fa.length) / Math.max(fo.length, fa.length);
+    // relative: the flipped attempt must match clearly better than the unflipped one.
+    const relative = clamp((CAL.ratioZero - good / wrong) / CAL.ratioSpan);
+    // absolute: how close the flipped attempt is to the original at all.
+    const absolute = clamp((CAL.distZero - good) / CAL.distSpan);
+    const lengthOk = clamp((lenRatio - 0.25) / 0.35);
+    // absolute only counts once the direction is clearly right.
+    const score = (0.6 * relative + 0.4 * absolute * Math.min(1, relative * 3)) * lengthOk;
+    return { score, good, wrong, absolute, relative, lenRatio };
+  }
+
+  const CAL = { ratioZero: 0.98, ratioSpan: 0.18, distZero: 3.3, distSpan: 1.0 };
+
+  return { SR, resample, reverse, normalize, waveform, trimSilence, mfcc, dtw, compare, CAL };
+})();
+if (typeof module !== "undefined") module.exports = DSP;
+
+</script>
+<script>
+(() => {
+  const MAX_SEC = 10;
+  const LEVELS = { easy: [45, 25], normal: [60, 35], hard: [75, 50] };
+  const $ = (s) => document.querySelector(s);
+
+  const state = {
+    ctx: null, rate: 48000,
+    recording: null,          // { which, stream, src, proc, chunks, t0, timer }
+    clips: {},                // name -> Float32Array at ctx rate (for playback)
+    a16: {},                  // name -> Float32Array at 16 kHz (for analysis)
+    playing: null,            // { name, src, t0, dur, raf }
+    level: "normal",
+  };
+
+  try { state.level = localStorage.getItem("level") || "normal"; } catch {}
+  if (!LEVELS[state.level]) state.level = "normal";
+
+  // ---------- UI helpers ----------
+  function showError(msg) {
+    const el = $("#error");
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  function setLevel(level) {
+    state.level = level;
+    try { localStorage.setItem("level", level); } catch {}
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === level)));
+    if (state.lastResult) renderResult(state.lastResult);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setLevel(b.dataset.level)));
+  setLevel(state.level);
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function drawWave(canvas, peaks, color, progress) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w) return;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const g = canvas.getContext("2d");
+    g.scale(dpr, dpr);
+    g.clearRect(0, 0, w, h);
+    const n = peaks.length, gap = 2, bw = Math.max(1, (w - gap * (n - 1)) / n);
+    peaks.forEach((p, i) => {
+      const bh = Math.max(3, p * (h - 4));
+      const played = progress == null || i / n <= progress;
+      g.globalAlpha = played ? 1 : 0.28;
+      g.fillStyle = color;
+      const x = i * (bw + gap), y = (h - bh) / 2, r = Math.min(bw / 2, 3);
+      g.beginPath();
+      g.roundRect ? g.roundRect(x, y, bw, bh, r) : g.rect(x, y, bw, bh);
+      g.fill();
+    });
+    g.globalAlpha = 1;
+  }
+
+  const waves = {
+    original: { canvas: "#wave1", color: "--fwd" },
+    originalReversed: { canvas: "#wave1", color: "--rev" },
+    attempt: { canvas: "#wave2", color: "--rev" },
+    attemptReversed: { canvas: "#wave2", color: "--fwd" },
+  };
+  const peaksCache = {};
+  function redraw(name, progress) {
+    const w = waves[name];
+    if (!state.clips[name]) return;
+    peaksCache[name] ||= DSP.waveform(state.clips[name], 72);
+    drawWave($(w.canvas), peaksCache[name], css(w.color), progress);
+  }
+  function redrawAll() {
+    const p = state.playing;
+    redraw(p && (p.name === "originalReversed") ? "originalReversed" : "original", p && p.name.startsWith("original") ? p.progress : null);
+    redraw(p && (p.name === "attemptReversed") ? "attemptReversed" : "attempt", p && p.name.startsWith("attempt") ? p.progress : null);
+  }
+  window.addEventListener("resize", redrawAll);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", redrawAll);
+
+  function setRecUI(btn, on, title) {
+    btn.classList.toggle("on", on);
+    btn.querySelector(".rec-title").textContent = title;
+    btn.querySelector(".bar").hidden = !on;
+    btn.querySelector(".rec-time").hidden = !on;
+    if (!on) btn.querySelector(".halo").style.setProperty("--lvl", 1);
+  }
+
+  function updateSteps() {
+    const has1 = !!state.clips.original, has2 = !!state.clips.attempt;
+    $("#clip1").hidden = !has1;
+    $("#clip2").hidden = !has2;
+    $("#step2").setAttribute("aria-disabled", String(!has1));
+    if (!state.recording) {
+      setRecUI($("#rec1"), false, has1 ? "להקליט משפט אחר" : "להקליט");
+      setRecUI($("#rec2"), false, has2 ? "לנסות שוב" : "להקליט ניסיון");
+    }
+    requestAnimationFrame(redrawAll);
+  }
+
+  // ---------- Audio ----------
+  function audioCtx() {
+    if (!state.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      state.ctx = new AC();
+    }
+    state.ctx.resume?.();
+    state.rate = state.ctx.sampleRate;
+    return state.ctx;
+  }
+
+  function setSessionType(type) {
+    try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {}
+  }
+
+  async function startRecording(which) {
+    showError("");
+    stopPlayback();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showError("הדפדפן לא נותן גישה למיקרופון. צריך לפתוח את העמוד בכתובת https בספארי.");
+      return;
+    }
+    const ctx = audioCtx();
+    setSessionType("play-and-record");
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
+      });
+    } catch (e) {
+      setSessionType("playback");
+      showError(e && e.name === "NotAllowedError"
+        ? "אין גישה למיקרופון. בספארי: לחצו על „aA” בשורת הכתובת › הגדרות אתר › מיקרופון › אפשר."
+        : "לא הצלחתי לפתוח את המיקרופון: " + (e && e.message || e));
+      return;
+    }
+    await ctx.resume?.();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    const rec = { which, stream, src, proc, mute, chunks: [], t0: performance.now(), level: 0 };
+    proc.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0);
+      rec.chunks.push(new Float32Array(d));
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += d[i] * d[i];
+      rec.level = Math.sqrt(s / (d.length / 4));
+    };
+    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    state.recording = rec;
+
+    const btn = which === "original" ? $("#rec1") : $("#rec2");
+    setRecUI(btn, true, "מקליט… לחצו לעצירה");
+    if (which === "original") {
+      $("#step2").setAttribute("aria-disabled", "true");
+    } else {
+      $("#step1").setAttribute("aria-disabled", "true");
+    }
+    const tick = () => {
+      if (state.recording !== rec) return;
+      const t = (performance.now() - rec.t0) / 1000;
+      btn.querySelector(".bar > i").style.width = Math.min(100, (t / MAX_SEC) * 100) + "%";
+      btn.querySelector(".rec-time").textContent = t.toFixed(1) + " / " + MAX_SEC + " שנ׳";
+      const db = 20 * Math.log10(rec.level + 1e-6);
+      const lvl = Math.max(0, Math.min(1, (db + 50) / 45));
+      btn.querySelector(".halo").style.setProperty("--lvl", (1 + lvl * 0.45).toFixed(3));
+      if (t >= MAX_SEC) { stopRecording(); return; }
+      rec.raf = requestAnimationFrame(tick);
+    };
+    rec.raf = requestAnimationFrame(tick);
+  }
+
+  function stopRecording() {
+    const rec = state.recording;
+    if (!rec) return;
+    state.recording = null;
+    cancelAnimationFrame(rec.raf);
+    try { rec.src.disconnect(); rec.proc.disconnect(); rec.mute.disconnect(); } catch {}
+    rec.proc.onaudioprocess = null;
+    rec.stream.getTracks().forEach(t => t.stop());   // releases the mic so sound goes back to the speaker
+    setSessionType("playback");
+    $("#step1").setAttribute("aria-disabled", "false");
+
+    const total = rec.chunks.reduce((n, c) => n + c.length, 0);
+    const raw = new Float32Array(total);
+    let o = 0;
+    for (const c of rec.chunks) { raw.set(c, o); o += c.length; }
+
+    if (total < state.rate * 0.3) {
+      showError("ההקלטה קצרה מדי. לחצו פעם אחת כדי להתחיל, דברו, ולחצו שוב כדי לעצור.");
+      updateSteps();
+      return;
+    }
+
+    const rev = rec.which === "original" ? "originalReversed" : "attemptReversed";
+    state.clips[rec.which] = DSP.normalize(raw);
+    state.clips[rev] = DSP.reverse(state.clips[rec.which]);
+    state.a16[rec.which] = DSP.resample(raw, state.rate);
+    delete peaksCache[rec.which]; delete peaksCache[rev];
+
+    if (rec.which === "original") {
+      delete state.clips.attempt; delete state.clips.attemptReversed;
+      hideResult();
+      updateSteps();
+    } else {
+      updateSteps();
+      analyze();
+    }
+  }
+
+  function play(name) {
+    if (state.recording) return;
+    if (state.playing && state.playing.name === name) { stopPlayback(); return; }
+    stopPlayback();
+    const data = state.clips[name];
+    if (!data) return;
+    const ctx = audioCtx();
+    setSessionType("playback");
+    const buf = ctx.createBuffer(1, data.length, state.rate);
+    buf.getChannelData(0).set(data);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    const p = { name, src, t0: ctx.currentTime, dur: buf.duration, progress: 0 };
+    src.onended = () => { if (state.playing === p) stopPlayback(); };
+    src.start();
+    state.playing = p;
+    markPlaying();
+    const tick = () => {
+      if (state.playing !== p) return;
+      p.progress = Math.min(1, (ctx.currentTime - p.t0) / p.dur);
+      redrawAll();
+      p.raf = requestAnimationFrame(tick);
+    };
+    p.raf = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    const p = state.playing;
+    if (!p) return;
+    state.playing = null;
+    cancelAnimationFrame(p.raf);
+    try { p.src.onended = null; p.src.stop(); } catch {}
+    markPlaying();
+    redrawAll();
+  }
+
+  function markPlaying() {
+    document.querySelectorAll(".play").forEach(b =>
+      b.setAttribute("aria-pressed", String(!!state.playing && state.playing.name === b.dataset.clip)));
+  }
+
+  // ---------- Checking ----------
+  function hideResult() {
+    $("#result").hidden = true;
+    $("#checking").hidden = true;
+    state.lastResult = null;
+  }
+
+  function analyze() {
+    hideResult();
+    $("#checking").hidden = false;
+    $("#checking").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => {
+      const r = DSP.compare(state.a16.original, state.a16.attempt);
+      $("#checking").hidden = true;
+      state.lastResult = r;
+      renderResult(r);
+      $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
+  }
+
+  function renderResult(r) {
+    const score = Math.round(r.score * 100);
+    const [great, close] = LEVELS[state.level];
+    const tone = score >= great ? "--good" : score >= close ? "--close" : "--miss";
+    const text = score >= great ? "יש! זה התהפך בחזרה למשפט"
+      : score >= close ? "קרוב! עוד ניסיון אחד"
+      : (r.relative === 0 && r.good > r.wrong) ? "נשמע כמו המשפט בכיוון הרגיל. נסו לחקות את ההקלטה ההפוכה"
+      : "עוד לא. הקשיבו שוב להקלטה ההפוכה";
+    const el = $("#result");
+    el.style.setProperty("--tone", css(tone));
+    $("#score").textContent = score;
+    $("#verdict").textContent = text;
+    $("#rRel").textContent = Math.round((r.relative || 0) * 100) + "%";
+    $("#rAbs").textContent = Math.round((r.absolute || 0) * 100) + "%";
+    el.hidden = false;
+    const ring = el.querySelector(".val");
+    ring.style.stroke = css(tone);
+    requestAnimationFrame(() => { ring.style.strokeDashoffset = (263.9 * (1 - score / 100)).toFixed(1); });
+    if (score >= great) navigator.vibrate?.(40);
+  }
+
+  // ---------- Wiring ----------
+  $("#rec1").addEventListener("click", () => state.recording ? stopRecording() : startRecording("original"));
+  $("#rec2").addEventListener("click", () => state.recording ? stopRecording() : startRecording("attempt"));
+  document.querySelectorAll(".play").forEach(b => b.addEventListener("click", () => play(b.dataset.clip)));
+  $("#again").addEventListener("click", () => {
+    stopPlayback();
+    delete state.clips.attempt; delete state.clips.attemptReversed;
+    hideResult(); updateSteps();
+    $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#fresh").addEventListener("click", () => {
+    stopPlayback();
+    state.clips = {}; state.a16 = {};
+    hideResult(); updateSteps();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { stopRecording(); stopPlayback(); } });
+
+  updateSteps();
+  window.__test = { state, DSP };
+})();
+</script>
+</body>
+</html>
