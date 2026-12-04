@@ -26,6 +26,8 @@
   --muted: #615a7c;
   --line: #e4e0f2;
   --rec: #ef4136;
+  --rec-original: #2563eb;   /* record button, step 1 */
+  --rec-attempt: #16a34a;    /* record button, step 2 */
   --fwd: #6a4cf0;       /* the original direction */
   --rev: #e86c12;       /* the reversed direction */
   --good: #13955e;
@@ -46,6 +48,8 @@
     --muted: #a59fbf;
     --line: #2f2a47;
     --rec: #ff5a4e;
+    --rec-original: #5b8cff;
+    --rec-attempt: #34c46e;
     --fwd: #a493ff;
     --rev: #ffa04d;
     --good: #3fd08e;
@@ -122,6 +126,8 @@ h1 .flip {
   display: flex; flex-direction: column; gap: 16px;
   transition: opacity .3s, box-shadow .3s, border-color .3s, transform .3s;
 }
+#step1 { --rec: var(--rec-original); }
+#step2 { --rec: var(--rec-attempt); }
 .step.current { box-shadow: var(--shadow); border-color: transparent; }
 .step[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 .step.recording { border-color: var(--rec); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rec) 18%, transparent), var(--shadow); }
