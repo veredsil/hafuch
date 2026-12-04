@@ -183,6 +183,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
 .btn.primary { background: var(--ink); color: var(--bg); }
 
 .diag { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+#micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; }
 #diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
 .note { font-size: 0.82rem; color: var(--muted); margin: 0; text-wrap: pretty; }
 .error {
@@ -299,6 +300,9 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     <button type="button" class="play" id="beep">
       <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>בדיקת רמקול
     </button>
+    <label class="note" id="micRow" hidden>מיקרופון:
+      <select id="micSel"></select>
+    </label>
     <p class="note" id="diag"></p>
   </footer>
 </main>
@@ -325,7 +329,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "4";
+  const VERSION = "5";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
@@ -490,7 +494,9 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
 
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+      const audio = { echoCancellation: true, noiseSuppression: false, autoGainControl: true };
+      if (state.micId) audio.deviceId = { exact: state.micId };
+      stream = await navigator.mediaDevices.getUserMedia({ audio });
     } catch (e) {
       meterCtx?.close?.();
       showError(e && e.name === "NotAllowedError"
@@ -499,6 +505,9 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       return;
     }
 
+    const track = stream.getAudioTracks()[0];
+    diag("mic", "mic: " + (track ? (track.label || "unnamed") + (track.muted ? " (muted)" : "") : "none"));
+    listMics();
     const mime = pickMime();
     let recorder;
     try {
@@ -520,6 +529,12 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
         rec.analyser.fftSize = 1024;
         src.connect(rec.analyser);
         rec.meterBuf = new Float32Array(rec.analyser.fftSize);
+        // Second copy of the sound as raw samples, used if the recorded file comes back silent.
+        rec.pcm = []; rec.pcmRate = meterCtx.sampleRate;
+        const proc = meterCtx.createScriptProcessor(4096, 1, 1);
+        const mute = meterCtx.createGain(); mute.gain.value = 0;
+        proc.onaudioprocess = (e) => { if (!rec.done) rec.pcm.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+        src.connect(proc); proc.connect(mute); mute.connect(meterCtx.destination);
       }
     } catch { rec.analyser = null; }
 
@@ -572,19 +587,29 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       raw = await decode(new Blob(rec.chunks, { type: rec.recorder.mimeType || rec.chunks[0]?.type || "" }));
     } catch (e) {
       diag("rec", "decode failed: " + (rec.recorder.mimeType || "?") + " " + rec.chunks.length + " chunks " + (e && (e.name || e.message) || e));
+      raw = new Float32Array(0);
+    }
+
+    const peakOf = (x) => { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); return m; };
+    let peak = peakOf(raw);
+    let pcmPeak = 0;
+    if (rec.pcm && rec.pcm.length) {
+      const total = rec.pcm.reduce((n, c) => n + c.length, 0), pcm = new Float32Array(total);
+      let o = 0; for (const c of rec.pcm) { pcm.set(c, o); o += c.length; }
+      pcmPeak = peakOf(pcm);
+      if (peak < 0.002 && pcmPeak >= 0.002) { raw = DSP.resample(pcm, rec.pcmRate, PLAY_RATE); peak = pcmPeak; }
+    }
+    if (raw.length === 0) {
       showError("לא הצלחתי לקרוא את ההקלטה. נסו שוב.");
       updateSteps();
       return;
     }
-
-    let peak = 0;
-    for (let i = 0; i < raw.length; i++) peak = Math.max(peak, Math.abs(raw[i]));
     if (raw.length < PLAY_RATE * 0.3) {
       showError("ההקלטה קצרה מדי. לחצו פעם אחת כדי להתחיל, דברו, ולחצו שוב כדי לעצור.");
       updateSteps();
       return;
     }
-    diag("rec", (rec.recorder.mimeType || "?").split(";")[0] + " " + (raw.length / PLAY_RATE).toFixed(1) + "s peak " + peak.toFixed(3));
+    diag("rec", (rec.recorder.mimeType || "?").split(";")[0] + " " + (raw.length / PLAY_RATE).toFixed(1) + "s peak " + peak.toFixed(3) + " / pcm " + pcmPeak.toFixed(3));
     if (peak < 0.002) {
       showError(diagInfo.browser === "Mac" || diagInfo.browser === "desktop"
         ? "ההקלטה יצאה שקטה לגמרי: הדפדפן קיבל אישור, אבל המחשב לא מעביר לו קול. במק: הגדרות המערכת › פרטיות ואבטחה › מיקרופון › להפעיל את הדפדפן ולהפעיל אותו מחדש. בכרום כדאי גם לבדוק בסמל המיקרופון בשורת הכתובת שנבחר המיקרופון הנכון."
@@ -708,6 +733,33 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     requestAnimationFrame(() => { ring.style.strokeDashoffset = (263.9 * (1 - score / 100)).toFixed(1); });
     if (score >= great) navigator.vibrate?.(40);
   }
+
+  // ---------- Microphone picker ----------
+  try { state.micId = localStorage.getItem("micId") || ""; } catch { state.micId = ""; }
+  async function listMics() {
+    try {
+      const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+      const sel = $("#micSel");
+      sel.replaceChildren();
+      const def = document.createElement("option");
+      def.value = ""; def.textContent = "ברירת המחדל של המחשב";
+      sel.append(def);
+      mics.forEach((d, i) => {
+        if (d.deviceId === "default" || d.deviceId === "communications") return;
+        const o = document.createElement("option");
+        o.value = d.deviceId; o.textContent = d.label || "מיקרופון " + (i + 1);
+        sel.append(o);
+      });
+      sel.value = state.micId;
+      if (sel.value !== state.micId) sel.value = "";
+      $("#micRow").hidden = mics.length < 2;
+    } catch {}
+  }
+  $("#micSel").addEventListener("change", (e) => {
+    state.micId = e.target.value;
+    try { localStorage.setItem("micId", state.micId); } catch {}
+  });
+  listMics();
 
   // ---------- Speaker test ----------
   const beepUrl = (() => {
