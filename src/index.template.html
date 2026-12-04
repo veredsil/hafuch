@@ -182,6 +182,8 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
 }
 .btn.primary { background: var(--ink); color: var(--bg); }
 
+.diag { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+#diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
 .note { font-size: 0.82rem; color: var(--muted); margin: 0; text-wrap: pretty; }
 .error {
   background: color-mix(in srgb, var(--miss) 12%, var(--surface));
@@ -293,6 +295,12 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     </div>
     <p class="note">הבדיקה משווה צלילים, לא מילים: ספארי לא יודע לתמלל הקלטה שמורה. אם הציון נראה קשוח מדי, עברו לרמה „קל”.</p>
   </section>
+  <footer class="diag">
+    <button type="button" class="play" id="beep">
+      <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>בדיקת רמקול
+    </button>
+    <p class="note" id="diag"></p>
+  </footer>
 </main>
 
 <script>
@@ -317,6 +325,15 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
+  const VERSION = "3";
+  const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) ? "Safari iOS" : "desktop" };
+  function diag(key, value) {
+    if (key) diagInfo[key] = value;
+    const el = document.getElementById("diag");
+    if (el) el.textContent = Object.values(diagInfo).join(" · ");
+  }
+  diag();
+
   function showError(msg) {
     const el = $("#error");
     el.textContent = msg;
@@ -427,11 +444,22 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   async function decode(blob) {
     const data = await blob.arrayBuffer();
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const ctx = new OAC(1, 1, PLAY_RATE);
-    const audio = await new Promise((res, rej) => {
-      const p = ctx.decodeAudioData(data, res, rej);
+    const tryDecode = (ctx, bytes) => new Promise((res, rej) => {
+      const p = ctx.decodeAudioData(bytes, res, rej);
       if (p && p.then) p.then(res, rej);
     });
+    let audio;
+    try {
+      audio = await tryDecode(new OAC(1, 1, PLAY_RATE), data.slice(0));
+    } catch (first) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const live = new AC({ sampleRate: PLAY_RATE });
+      try { audio = await tryDecode(live, data.slice(0)); } finally { live.close?.(); }
+    }
+    if (audio.sampleRate !== PLAY_RATE) {
+      const mono = audio.getChannelData(0);
+      return DSP.resample(mono, audio.sampleRate, PLAY_RATE);
+    }
     const ch = audio.getChannelData(0);
     if (audio.numberOfChannels === 1) return Float32Array.from(ch);
     const out = new Float32Array(audio.length), ch2 = audio.getChannelData(1);
@@ -543,6 +571,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     try {
       raw = await decode(new Blob(rec.chunks, { type: rec.recorder.mimeType || rec.chunks[0]?.type || "" }));
     } catch (e) {
+      diag("rec", "decode failed: " + (rec.recorder.mimeType || "?") + " " + rec.chunks.length + " chunks " + (e && (e.name || e.message) || e));
       showError("לא הצלחתי לקרוא את ההקלטה. נסו שוב.");
       updateSteps();
       return;
@@ -555,6 +584,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       updateSteps();
       return;
     }
+    diag("rec", (rec.recorder.mimeType || "?").split(";")[0] + " " + (raw.length / PLAY_RATE).toFixed(1) + "s peak " + peak.toFixed(3));
     if (peak < 0.002) {
       showError("ההקלטה יצאה שקטה לגמרי: המיקרופון לא קלט קול. בדקו שלא מחובר אליו משהו אחר (למשל אוזניות) ונסו שוב.");
       updateSteps();
@@ -601,9 +631,12 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     state.playing = p;
     player.src = url;
     player.currentTime = 0;
-    player.onended = () => { if (state.playing === p) stopPlayback(); };
+    player.onended = () => { if (state.playing === p) stopPlayback(); diag("play", "ended ok"); };
+    player.onplaying = () => diag("play", "playing " + (player.duration || 0).toFixed(1) + "s vol " + player.volume);
+    player.onerror = () => diag("play", "error " + (player.error && player.error.code));
     const started = player.play();
-    if (started && started.catch) started.catch(() => {
+    if (started && started.catch) started.catch((e) => {
+      diag("play", "blocked " + (e && e.name));
       if (state.playing === p) stopPlayback();
       showError("הדפדפן לא נתן לנגן. לחצו שוב על כפתור הניגון.");
     });
@@ -673,6 +706,26 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     requestAnimationFrame(() => { ring.style.strokeDashoffset = (263.9 * (1 - score / 100)).toFixed(1); });
     if (score >= great) navigator.vibrate?.(40);
   }
+
+  // ---------- Speaker test ----------
+  const beepUrl = (() => {
+    const n = Math.round(PLAY_RATE * 0.6), x = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const env = Math.min(1, i / 800, (n - i) / 800);
+      x[i] = 0.6 * env * Math.sin(2 * Math.PI * (i < n / 2 ? 660 : 880) * i / PLAY_RATE);
+    }
+    return URL.createObjectURL(wavBlob(x, PLAY_RATE));
+  })();
+  $("#beep").addEventListener("click", () => {
+    stopPlayback();
+    setSessionType("playback");
+    player.src = beepUrl;
+    player.onended = () => diag("play", "beep ok");
+    player.onplaying = () => diag("play", "beep playing");
+    player.onerror = () => diag("play", "beep error " + (player.error && player.error.code));
+    const r = player.play();
+    if (r && r.catch) r.catch(e => diag("play", "beep blocked " + (e && e.name)));
+  });
 
   // ---------- Wiring ----------
   $("#rec1").addEventListener("click", () => state.recording ? stopRecording() : startRecording("original"));
