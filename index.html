@@ -523,8 +523,8 @@ if (typeof module !== "undefined") module.exports = DSP;
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "3";
-  const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) ? "Safari iOS" : "desktop" };
+  const VERSION = "4";
+  const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
     const el = document.getElementById("diag");
@@ -784,7 +784,9 @@ if (typeof module !== "undefined") module.exports = DSP;
     }
     diag("rec", (rec.recorder.mimeType || "?").split(";")[0] + " " + (raw.length / PLAY_RATE).toFixed(1) + "s peak " + peak.toFixed(3));
     if (peak < 0.002) {
-      showError("ההקלטה יצאה שקטה לגמרי: המיקרופון לא קלט קול. בדקו שלא מחובר אליו משהו אחר (למשל אוזניות) ונסו שוב.");
+      showError(diagInfo.browser === "Mac" || diagInfo.browser === "desktop"
+        ? "ההקלטה יצאה שקטה לגמרי: הדפדפן קיבל אישור, אבל המחשב לא מעביר לו קול. במק: הגדרות המערכת › פרטיות ואבטחה › מיקרופון › להפעיל את הדפדפן ולהפעיל אותו מחדש. בכרום כדאי גם לבדוק בסמל המיקרופון בשורת הכתובת שנבחר המיקרופון הנכון."
+        : "ההקלטה יצאה שקטה לגמרי: המיקרופון לא קלט קול. בדקו שלא מחובר משהו אחר (למשל אוזניות) ונסו שוב.");
       updateSteps();
       return;
     }
