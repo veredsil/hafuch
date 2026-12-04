@@ -305,9 +305,9 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   const $ = (s) => document.querySelector(s);
 
   const state = {
-    ctx: null, rate: 48000,
     recording: null,          // { which, stream, src, proc, chunks, t0, timer }
-    clips: {},                // name -> Float32Array at ctx rate (for playback)
+    clips: {},                // name -> Float32Array at 44.1 kHz (waveforms)
+    urls: {},                 // name -> WAV object URL (playback)
     a16: {},                  // name -> Float32Array at 16 kHz (for analysis)
     playing: null,            // { name, src, t0, dur, raf }
     level: "normal",
@@ -398,72 +398,123 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   }
 
   // ---------- Audio ----------
-  function audioCtx() {
-    if (!state.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      state.ctx = new AC();
-    }
-    state.ctx.resume?.();
-    state.rate = state.ctx.sampleRate;
-    return state.ctx;
-  }
+  // Recording: MediaRecorder (reliable on iOS Safari), decoded afterwards.
+  // Playback: a plain <audio> element with a WAV file, which iOS plays through the speaker
+  // even with the silent switch on and right after the mic was in use.
+  const PLAY_RATE = 44100;
+  const player = new Audio();
+  player.setAttribute("playsinline", "");
+  player.preload = "auto";
 
   function setSessionType(type) {
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {}
   }
 
+  function wavBlob(samples, rate) {
+    const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  async function decode(blob) {
+    const data = await blob.arrayBuffer();
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ctx = new OAC(1, 1, PLAY_RATE);
+    const audio = await new Promise((res, rej) => {
+      const p = ctx.decodeAudioData(data, res, rej);
+      if (p && p.then) p.then(res, rej);
+    });
+    const ch = audio.getChannelData(0);
+    if (audio.numberOfChannels === 1) return Float32Array.from(ch);
+    const out = new Float32Array(audio.length), ch2 = audio.getChannelData(1);
+    for (let i = 0; i < out.length; i++) out[i] = (ch[i] + ch2[i]) / 2;
+    return out;
+  }
+
+  function pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    return ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  }
+
   async function startRecording(which) {
     showError("");
     stopPlayback();
-    if (!navigator.mediaDevices?.getUserMedia) {
-      showError("הדפדפן לא נותן גישה למיקרופון. צריך לפתוח את העמוד בכתובת https בספארי.");
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      showError("הדפדפן לא תומך בהקלטה. צריך ספארי מעודכן (iOS 14.5 ומעלה) ועמוד בכתובת https.");
       return;
     }
-    const ctx = audioCtx();
-    setSessionType("play-and-record");
+    // Level meter only. Created inside the tap so iOS lets it run; recording works without it.
+    let meterCtx = null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      meterCtx = new AC();
+      meterCtx.resume?.();
+    } catch {}
+    setSessionType("auto");
+
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
-      });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
     } catch (e) {
-      setSessionType("playback");
+      meterCtx?.close?.();
       showError(e && e.name === "NotAllowedError"
-        ? "אין גישה למיקרופון. בספארי: לחצו על „aA” בשורת הכתובת › הגדרות אתר › מיקרופון › אפשר."
+        ? "אין גישה למיקרופון. בספארי: לחצו על „aA” בשורת הכתובת › הגדרות אתר › מיקרופון › אפשר, ואז רעננו את העמוד."
         : "לא הצלחתי לפתוח את המיקרופון: " + (e && e.message || e));
       return;
     }
-    await ctx.resume?.();
-    const src = ctx.createMediaStreamSource(stream);
-    const proc = ctx.createScriptProcessor(4096, 1, 1);
-    const mute = ctx.createGain();
-    mute.gain.value = 0;
-    const rec = { which, stream, src, proc, mute, chunks: [], t0: performance.now(), level: 0 };
-    proc.onaudioprocess = (e) => {
-      const d = e.inputBuffer.getChannelData(0);
-      rec.chunks.push(new Float32Array(d));
-      let s = 0;
-      for (let i = 0; i < d.length; i += 4) s += d[i] * d[i];
-      rec.level = Math.sqrt(s / (d.length / 4));
-    };
-    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+
+    const mime = pickMime();
+    let recorder;
+    try {
+      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    } catch (e) {
+      stream.getTracks().forEach(t => t.stop());
+      meterCtx?.close?.();
+      showError("לא הצלחתי להתחיל להקליט: " + (e && e.message || e));
+      return;
+    }
+
+    const rec = { which, stream, recorder, chunks: [], t0: performance.now(), meterCtx, analyser: null };
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    recorder.onstop = () => finishRecording(rec);
+    try {
+      if (meterCtx) {
+        const src = meterCtx.createMediaStreamSource(stream);
+        rec.analyser = meterCtx.createAnalyser();
+        rec.analyser.fftSize = 1024;
+        src.connect(rec.analyser);
+        rec.meterBuf = new Float32Array(rec.analyser.fftSize);
+      }
+    } catch { rec.analyser = null; }
+
+    recorder.start(250);
     state.recording = rec;
 
     const btn = which === "original" ? $("#rec1") : $("#rec2");
     setRecUI(btn, true, "מקליט… לחצו לעצירה");
-    if (which === "original") {
-      $("#step2").setAttribute("aria-disabled", "true");
-    } else {
-      $("#step1").setAttribute("aria-disabled", "true");
-    }
+    $(which === "original" ? "#step2" : "#step1").setAttribute("aria-disabled", "true");
+
     const tick = () => {
       if (state.recording !== rec) return;
       const t = (performance.now() - rec.t0) / 1000;
       btn.querySelector(".bar > i").style.width = Math.min(100, (t / MAX_SEC) * 100) + "%";
       btn.querySelector(".rec-time").textContent = t.toFixed(1) + " / " + MAX_SEC + " שנ׳";
-      const db = 20 * Math.log10(rec.level + 1e-6);
-      const lvl = Math.max(0, Math.min(1, (db + 50) / 45));
-      btn.querySelector(".halo").style.setProperty("--lvl", (1 + lvl * 0.45).toFixed(3));
+      if (rec.analyser) {
+        rec.analyser.getFloatTimeDomainData(rec.meterBuf);
+        let s = 0;
+        for (let i = 0; i < rec.meterBuf.length; i++) s += rec.meterBuf[i] * rec.meterBuf[i];
+        const db = 20 * Math.log10(Math.sqrt(s / rec.meterBuf.length) + 1e-6);
+        const lvl = Math.max(0, Math.min(1, (db + 50) / 45));
+        btn.querySelector(".halo").style.setProperty("--lvl", (1 + lvl * 0.45).toFixed(3));
+      }
       if (t >= MAX_SEC) { stopRecording(); return; }
       rec.raf = requestAnimationFrame(tick);
     };
@@ -475,31 +526,48 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     if (!rec) return;
     state.recording = null;
     cancelAnimationFrame(rec.raf);
-    try { rec.src.disconnect(); rec.proc.disconnect(); rec.mute.disconnect(); } catch {}
-    rec.proc.onaudioprocess = null;
-    rec.stream.getTracks().forEach(t => t.stop());   // releases the mic so sound goes back to the speaker
-    setSessionType("playback");
+    const btn = rec.which === "original" ? $("#rec1") : $("#rec2");
+    setRecUI(btn, false, "מעבד…");
+    try { rec.recorder.state !== "inactive" ? rec.recorder.stop() : finishRecording(rec); }
+    catch { finishRecording(rec); }
+  }
+
+  async function finishRecording(rec) {
+    if (rec.done) return;
+    rec.done = true;
+    rec.stream.getTracks().forEach(t => t.stop());   // release the mic so sound goes back to the speaker
+    try { rec.meterCtx?.close?.(); } catch {}
     $("#step1").setAttribute("aria-disabled", "false");
 
-    const total = rec.chunks.reduce((n, c) => n + c.length, 0);
-    const raw = new Float32Array(total);
-    let o = 0;
-    for (const c of rec.chunks) { raw.set(c, o); o += c.length; }
+    let raw;
+    try {
+      raw = await decode(new Blob(rec.chunks, { type: rec.recorder.mimeType || rec.chunks[0]?.type || "" }));
+    } catch (e) {
+      showError("לא הצלחתי לקרוא את ההקלטה. נסו שוב.");
+      updateSteps();
+      return;
+    }
 
-    if (total < state.rate * 0.3) {
+    let peak = 0;
+    for (let i = 0; i < raw.length; i++) peak = Math.max(peak, Math.abs(raw[i]));
+    if (raw.length < PLAY_RATE * 0.3) {
       showError("ההקלטה קצרה מדי. לחצו פעם אחת כדי להתחיל, דברו, ולחצו שוב כדי לעצור.");
+      updateSteps();
+      return;
+    }
+    if (peak < 0.002) {
+      showError("ההקלטה יצאה שקטה לגמרי: המיקרופון לא קלט קול. בדקו שלא מחובר אליו משהו אחר (למשל אוזניות) ונסו שוב.");
       updateSteps();
       return;
     }
 
     const rev = rec.which === "original" ? "originalReversed" : "attemptReversed";
-    state.clips[rec.which] = DSP.normalize(raw);
-    state.clips[rev] = DSP.reverse(state.clips[rec.which]);
-    state.a16[rec.which] = DSP.resample(raw, state.rate);
-    delete peaksCache[rec.which]; delete peaksCache[rev];
+    setClip(rec.which, DSP.normalize(raw));
+    setClip(rev, DSP.reverse(state.clips[rec.which]));
+    state.a16[rec.which] = DSP.resample(raw, PLAY_RATE);
 
     if (rec.which === "original") {
-      delete state.clips.attempt; delete state.clips.attemptReversed;
+      clearClip("attempt"); clearClip("attemptReversed");
       hideResult();
       updateSteps();
     } else {
@@ -508,27 +576,41 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     }
   }
 
+  function setClip(name, samples) {
+    clearClip(name);
+    state.clips[name] = samples;
+    state.urls[name] = URL.createObjectURL(wavBlob(samples, PLAY_RATE));
+    delete peaksCache[name];
+  }
+
+  function clearClip(name) {
+    if (state.urls[name]) URL.revokeObjectURL(state.urls[name]);
+    delete state.urls[name];
+    delete state.clips[name];
+    delete peaksCache[name];
+  }
+
   function play(name) {
     if (state.recording) return;
     if (state.playing && state.playing.name === name) { stopPlayback(); return; }
     stopPlayback();
-    const data = state.clips[name];
-    if (!data) return;
-    const ctx = audioCtx();
+    const url = state.urls[name];
+    if (!url) return;
     setSessionType("playback");
-    const buf = ctx.createBuffer(1, data.length, state.rate);
-    buf.getChannelData(0).set(data);
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    const p = { name, src, t0: ctx.currentTime, dur: buf.duration, progress: 0 };
-    src.onended = () => { if (state.playing === p) stopPlayback(); };
-    src.start();
+    const p = { name, progress: 0 };
     state.playing = p;
+    player.src = url;
+    player.currentTime = 0;
+    player.onended = () => { if (state.playing === p) stopPlayback(); };
+    const started = player.play();
+    if (started && started.catch) started.catch(() => {
+      if (state.playing === p) stopPlayback();
+      showError("הדפדפן לא נתן לנגן. לחצו שוב על כפתור הניגון.");
+    });
     markPlaying();
     const tick = () => {
       if (state.playing !== p) return;
-      p.progress = Math.min(1, (ctx.currentTime - p.t0) / p.dur);
+      if (player.duration > 0 && isFinite(player.duration)) p.progress = Math.min(1, player.currentTime / player.duration);
       redrawAll();
       p.raf = requestAnimationFrame(tick);
     };
@@ -540,7 +622,8 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
     if (!p) return;
     state.playing = null;
     cancelAnimationFrame(p.raf);
-    try { p.src.onended = null; p.src.stop(); } catch {}
+    player.onended = null;
+    try { player.pause(); } catch {}
     markPlaying();
     redrawAll();
   }
@@ -597,12 +680,13 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
   document.querySelectorAll(".play").forEach(b => b.addEventListener("click", () => play(b.dataset.clip)));
   $("#again").addEventListener("click", () => {
     stopPlayback();
-    delete state.clips.attempt; delete state.clips.attemptReversed;
+    clearClip("attempt"); clearClip("attemptReversed");
     hideResult(); updateSteps();
     $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#fresh").addEventListener("click", () => {
     stopPlayback();
+    Object.keys(state.urls).forEach(clearClip);
     state.clips = {}; state.a16 = {};
     hideResult(); updateSteps();
     window.scrollTo({ top: 0, behavior: "smooth" });
