@@ -9,45 +9,50 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="הפוך על הפוך">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11131c" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%235b4bd6'/%3E%3Cpath d='M60 90 L110 60 L110 120 Z' fill='white' transform='rotate(180 90 90)'/%3E%3Ccircle cx='125' cy='90' r='16' fill='%23ff5a4e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f4f2fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100e1b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236a4cf0'/%3E%3Cstop offset='1' stop-color='%23f0761c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='url(%23g)'/%3E%3Cg fill='white'%3E%3Crect x='40' y='78' width='8' height='24' rx='4'/%3E%3Crect x='56' y='62' width='8' height='56' rx='4'/%3E%3Crect x='72' y='48' width='8' height='84' rx='4'/%3E%3Crect x='88' y='68' width='8' height='44' rx='4'/%3E%3Crect x='104' y='48' width='8' height='84' rx='4'/%3E%3Crect x='120' y='62' width='8' height='56' rx='4'/%3E%3Crect x='136' y='78' width='8' height='24' rx='4'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700;900&display=swap">
 <style>
-/* Layout: one narrow column of numbered steps; the reversed sound is the hero, drawn as a mirrored waveform. */
+/* Layout: an app-like single column. A stepper on top tells where you are; the active card is lifted,
+   the reversed sound (amber) and the original direction (violet) carry the colour story throughout. */
 :root {
-  --bg: #eef0f6;
+  --bg: #f4f2fb;
   --surface: #ffffff;
-  --ink: #171a2b;
-  --muted: #5d6276;
-  --line: #dadced;
-  --rec: #e5443a;
-  --fwd: #5b4bd6;      /* the original direction */
-  --rev: #d9730d;      /* the reversed direction */
-  --good: #1e8e5a;
-  --close: #c98200;
-  --miss: #cc3a3a;
+  --surface-2: #f1eefa;
+  --ink: #1b1631;
+  --muted: #615a7c;
+  --line: #e4e0f2;
+  --rec: #ef4136;
+  --fwd: #6a4cf0;       /* the original direction */
+  --rev: #e86c12;       /* the reversed direction */
+  --good: #13955e;
+  --close: #c98400;
+  --miss: #d23b3b;
   --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(40 20 90 / .06), 0 12px 32px -12px rgb(40 20 90 / .18);
   --font-display: "Rubik", "Arial Hebrew", system-ui, sans-serif;
   --font-body: "Assistant", "Arial Hebrew", -apple-system, system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #11131c;
-    --surface: #1b1e2b;
-    --ink: #eceef7;
-    --muted: #9da2b8;
-    --line: #2d3144;
+    --bg: #100e1b;
+    --surface: #1a1729;
+    --surface-2: #231f37;
+    --ink: #efedf8;
+    --muted: #a59fbf;
+    --line: #2f2a47;
     --rec: #ff5a4e;
-    --fwd: #9b8cff;
-    --rev: #ffa24a;
-    --good: #3cc985;
-    --close: #f0b23c;
+    --fwd: #a493ff;
+    --rev: #ffa04d;
+    --good: #3fd08e;
+    --close: #f3b53f;
     --miss: #ff6b6b;
-    --on-accent: #14161f;
+    --on-accent: #14111f;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6);
     color-scheme: dark;
   }
 }
@@ -60,158 +65,224 @@ body {
   font: 17px/1.5 var(--font-body);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 110% -10%, color-mix(in srgb, var(--fwd) 18%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at -20% 110%, color-mix(in srgb, var(--rev) 16%, transparent), transparent 70%);
 }
 main {
-  max-width: 560px;
+  max-width: 540px;
   margin: 0 auto;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: flex; flex-direction: column; gap: 16px;
 }
-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ----- header ----- */
+header { display: flex; flex-direction: column; gap: 6px; }
 h1 {
-  font: 800 2.2rem/1 var(--font-display);
-  margin: 0;
-  letter-spacing: -0.01em;
+  font: 900 clamp(2.3rem, 11vw, 3rem)/0.95 var(--font-display);
+  margin: 0; letter-spacing: -0.02em;
 }
-h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
-.lede { margin: 0; color: var(--muted); font-size: 0.98rem; max-width: 34em; text-wrap: pretty; }
+h1 .flip {
+  display: inline-block; color: var(--rev);
+  animation: flip 1s cubic-bezier(.7,-0.4,.3,1.4) .5s both;
+}
+@keyframes flip { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+.lede { margin: 0; color: var(--muted); font-size: 1rem; text-wrap: pretty; }
 
-.seg {
-  display: inline-flex;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 2px;
+/* ----- stepper ----- */
+.stepper {
+  list-style: none; margin: 4px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
 }
-.seg button {
-  appearance: none; border: 0; background: transparent; color: var(--muted);
-  font: 600 0.85rem var(--font-body);
-  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+.stepper li {
+  display: flex; flex-direction: column; gap: 6px;
+  font: 600 0.8rem var(--font-body); color: var(--muted);
 }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.seg-label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; margin-inline-end: 6px; }
+.stepper li::before {
+  content: ""; height: 5px; border-radius: 3px; background: var(--line);
+  transition: background .3s;
+}
+.stepper li.done::before { background: color-mix(in srgb, var(--fwd) 55%, var(--line)); }
+.stepper li.on { color: var(--ink); }
+.stepper li.on::before { background: linear-gradient(90deg, var(--rev), var(--fwd)); }
 
+/* ----- cards ----- */
 .step {
   background: var(--surface);
-  border-radius: 22px;
-  padding: 18px;
-  display: flex; flex-direction: column; gap: 14px;
-  transition: opacity .25s;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+  transition: opacity .3s, box-shadow .3s, border-color .3s, transform .3s;
 }
-.step[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.step.current { box-shadow: var(--shadow); border-color: transparent; }
+.step[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.step.recording { border-color: var(--rec); box-shadow: 0 0 0 4px color-mix(in srgb, var(--rec) 18%, transparent), var(--shadow); }
 .step-head { display: flex; gap: 12px; align-items: flex-start; }
 .num {
-  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  flex: none; width: 32px; height: 32px; border-radius: 11px;
   display: grid; place-items: center;
-  background: var(--ink); color: var(--bg);
-  font: 800 0.95rem var(--font-display);
-  font-variant-numeric: tabular-nums;
+  background: var(--surface-2); color: var(--ink);
+  font: 700 1rem var(--font-display); font-variant-numeric: tabular-nums;
 }
-.step h2 { font: 600 1.25rem/1.25 var(--font-display); margin: 2px 0 2px; }
-.step p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.step.current .num { background: var(--ink); color: var(--bg); }
+.step h2 { font: 700 1.3rem/1.2 var(--font-display); margin: 3px 0 4px; text-wrap: balance; }
+.step p { margin: 0; color: var(--muted); font-size: 0.95rem; text-wrap: pretty; }
+.lock-hint { display: none; }
+.step[aria-disabled="true"] .lock-hint { display: block; color: var(--fwd); font-weight: 700; }
 
+/* ----- record button ----- */
 .rec {
-  appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
-  display: flex; align-items: center; gap: 14px; text-align: start; padding: 0;
-  font: inherit; width: 100%;
+  appearance: none; border: 0; cursor: pointer; color: inherit; font: inherit;
+  display: flex; align-items: center; gap: 16px; text-align: start;
+  width: 100%; padding: 10px; margin: -4px 0;
+  background: var(--surface-2); border-radius: 22px;
+  transition: background .2s;
 }
-.rec-dot { position: relative; width: 60px; height: 60px; flex: none; display: grid; place-items: center; }
+.rec:active { background: color-mix(in srgb, var(--rec) 10%, var(--surface-2)); }
+.rec-dot { position: relative; width: 68px; height: 68px; flex: none; display: grid; place-items: center; }
 .rec-dot .halo {
   position: absolute; inset: 0; border-radius: 50%;
-  background: var(--rec); opacity: .22;
+  background: var(--rec); opacity: .2;
   transform: scale(var(--lvl, 1)); transition: transform 80ms linear;
 }
 .rec-dot .core {
-  width: 46px; height: 46px; border-radius: 50%; background: var(--rec);
+  width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rec) 70%, white), var(--rec) 60%);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--rec) 70%, transparent);
   display: grid; place-items: center; position: relative;
 }
-.rec-dot .core::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: border-radius .15s; }
-.rec.on .rec-dot .core::after { border-radius: 3px; }
-.rec-text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-.rec-title { font-weight: 700; font-size: 1.05rem; }
-.rec-time { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.bar > i { display: block; height: 100%; width: 0; background: var(--rec); }
-.rec:focus-visible, .play:focus-visible, .seg button:focus-visible, .btn:focus-visible {
-  outline: 3px solid var(--fwd); outline-offset: 3px; border-radius: 12px;
+.rec-dot .core::after {
+  content: ""; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  transition: border-radius .2s, width .2s, height .2s;
 }
+.rec.on .rec-dot .core::after { border-radius: 4px; width: 20px; height: 20px; }
+.rec.on .rec-dot .halo { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .32; } }
+.rec-text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.rec-title { font: 700 1.1rem/1.2 var(--font-display); }
+.rec-time { font: 500 0.85rem var(--font-display); color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--rec); border-radius: 3px; }
 
-.clip { display: flex; flex-direction: column; gap: 10px; }
-.wave { width: 100%; height: 64px; display: block; direction: ltr; }
-.plays { display: flex; gap: 8px; flex-wrap: wrap; }
+/* ----- clip: waveform + play buttons ----- */
+.clip { display: flex; flex-direction: column; gap: 12px; animation: rise .35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.wave-box { background: var(--surface-2); border-radius: 18px; padding: 12px 14px; }
+.wave { width: 100%; height: 70px; display: block; direction: ltr; }
+.plays { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .play {
-  appearance: none; cursor: pointer;
-  border: 1.5px solid var(--line); background: transparent; color: var(--ink);
-  border-radius: 14px; padding: 9px 14px;
-  font: 600 0.95rem var(--font-body);
-  display: inline-flex; align-items: center; gap: 8px;
+  appearance: none; cursor: pointer; min-height: 48px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 16px; padding: 10px 16px;
+  font: 700 0.98rem/1.2 var(--font-body);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .12s, box-shadow .2s;
 }
-.play.main { flex: 1; min-width: 0; justify-content: center; }
-.play .ico { width: 14px; height: 14px; flex: none; }
-.play.fwd { border-color: color-mix(in srgb, var(--fwd) 45%, transparent); }
-.play.rev { border-color: var(--rev); color: var(--rev); }
-.play.rev.main { background: var(--rev); color: var(--on-accent); }
-.play.fwd.main { background: var(--fwd); color: var(--on-accent); border-color: var(--fwd); }
-.play[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.play:active { transform: scale(.97); }
+.play .ico { width: 15px; height: 15px; flex: none; }
+.play.fwd:not(.main) { color: var(--fwd); }
+.play.rev:not(.main) { color: var(--rev); }
+.play.main { border: 0; color: var(--on-accent); min-width: 0; }
+.play.rev.main { background: linear-gradient(135deg, var(--rev), color-mix(in srgb, var(--rev) 70%, var(--rec))); box-shadow: 0 8px 18px -8px var(--rev); }
+.play.fwd.main { background: linear-gradient(135deg, var(--fwd), color-mix(in srgb, var(--fwd) 70%, #2a7fff)); box-shadow: 0 8px 18px -8px var(--fwd); }
+.play[aria-pressed="true"] { outline: 3px solid color-mix(in srgb, var(--ink) 70%, transparent); outline-offset: 2px; }
+.play[aria-pressed="true"] .ico path { d: path("M3 2h3v10H3zM8 2h3v10H8z"); }
 
-.status { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 16px; color: var(--muted); }
-.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--fwd); animation: spin .8s linear infinite; }
+/* ----- checking ----- */
+.status { flex-direction: row; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-weight: 600; }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--fwd); border-left-color: var(--rev); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.result { --tone: var(--line); border: 2px solid var(--tone); }
-.result-top { display: flex; gap: 16px; align-items: center; }
-.ring { width: 92px; height: 92px; flex: none; position: relative; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring .track { stroke: var(--line); }
-.ring .val { stroke: var(--tone); transition: stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1); }
-.ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 1.9rem var(--font-display); font-variant-numeric: tabular-nums; }
-.verdict { font: 600 1.25rem/1.25 var(--font-display); margin: 0; text-wrap: balance; }
-.rows { display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
-.row { display: flex; justify-content: space-between; gap: 12px; }
-.row span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
-.btns { display: flex; gap: 8px; }
-.btn {
-  flex: 1; appearance: none; cursor: pointer; border-radius: 14px; padding: 11px 14px;
-  font: 700 1rem var(--font-body); border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+/* ----- result ----- */
+.result { --tone: var(--line); position: relative; overflow: hidden; animation: rise .4s ease-out; }
+.result::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+  background: var(--tone);
 }
-.btn.primary { background: var(--ink); color: var(--bg); }
+.result-top { display: flex; gap: 18px; align-items: center; }
+.ring { width: 116px; height: 116px; flex: none; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--surface-2); }
+.ring .val.zero { opacity: 0; }
+.ring .val { stroke: var(--tone); transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+.ring b {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 900 2.1rem var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.verdict { font: 700 1.3rem/1.25 var(--font-display); margin: 0; text-wrap: balance; }
+.metrics { display: flex; flex-direction: column; gap: 10px; }
+.metric { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 0.92rem; }
+.metric b { font: 700 0.92rem var(--font-display); font-variant-numeric: tabular-nums; }
+.metric .meter { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.metric .meter i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+#mRel i { background: var(--rev); }
+#mAbs i { background: var(--fwd); }
+.level-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  font: 700 0.88rem var(--font-body); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn {
+  appearance: none; cursor: pointer; border-radius: 16px; min-height: 50px; padding: 10px 14px;
+  font: 700 1.02rem var(--font-body); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  transition: transform .12s;
+}
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
-.diag { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
-#micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; }
-#diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
-.note { font-size: 0.82rem; color: var(--muted); margin: 0; text-wrap: pretty; }
+/* ----- tools / diagnostics ----- */
+.tools { color: var(--muted); font-size: 0.88rem; }
+.tools summary { cursor: pointer; font-weight: 700; padding: 6px 2px; list-style: none; display: flex; align-items: center; gap: 6px; }
+.tools summary::-webkit-details-marker { display: none; }
+.tools summary::before { content: "›"; display: inline-block; transition: transform .2s; font-size: 1.2em; line-height: 1; }
+.tools[open] summary::before { transform: rotate(-90deg); }
+.tools-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 2px 0; }
+#micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+#diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; word-break: break-word; }
+.note { font-size: 0.84rem; color: var(--muted); margin: 0; text-wrap: pretty; }
 .error {
   background: color-mix(in srgb, var(--miss) 12%, var(--surface));
-  color: var(--ink); border-radius: 16px; padding: 12px 14px; font-size: 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--miss) 35%, transparent);
+  color: var(--ink); border-radius: 18px; padding: 12px 16px; font-size: 0.95rem;
+}
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+.rec:focus-visible, .play:focus-visible, .seg button:focus-visible, .btn:focus-visible, .tools summary:focus-visible {
+  outline: 3px solid var(--fwd); outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  h1 .flip { transform: scaleX(-1); }
 }
 </style>
 </head>
 <body>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <main>
   <header>
-    <div>
-      <h1>הפוך על <span class="flip">הפוך</span></h1>
-    </div>
-    <div class="seg" role="group" aria-label="רמת קושי">
-      <button type="button" data-level="easy">קל</button>
-      <button type="button" data-level="normal">רגיל</button>
-      <button type="button" data-level="hard">קשה</button>
-    </div>
+    <h1>הפוך על <span class="flip">הפוך</span></h1>
+    <p class="lede">אומרים משפט, שומעים אותו מהסוף להתחלה, ומנסים לחקות את הג׳יבריש. אם הצלחתם, הניסיון שלכם מתהפך בחזרה למשפט המקורי.</p>
+    <ol class="stepper" aria-label="שלבי המשחק">
+      <li data-stage="1">מקליטים</li>
+      <li data-stage="2">אומרים הפוך</li>
+      <li data-stage="3">ציון</li>
+    </ol>
   </header>
-  <p class="lede">אומרים משפט, שומעים אותו מהסוף להתחלה, ומנסים לחקות את הג׳יבריש. אם הצלחתם, הניסיון שלכם מתהפך בחזרה למשפט המקורי.</p>
 
-  <div id="error" class="error" hidden></div>
+  <div id="error" class="error" role="alert" hidden></div>
 
-  <section class="step" id="step1">
+  <section class="step current" id="step1">
     <div class="step-head">
       <span class="num">1</span>
       <div>
@@ -228,7 +299,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       </span>
     </button>
     <div class="clip" id="clip1" hidden>
-      <canvas class="wave" id="wave1" aria-label="צורת הגל של המשפט"></canvas>
+      <div class="wave-box"><canvas class="wave" id="wave1" aria-label="צורת הגל של המשפט"></canvas></div>
       <div class="plays">
         <button type="button" class="play fwd" data-clip="original">
           <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>רגיל
@@ -246,6 +317,7 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       <div>
         <h2>אומרים את זה הפוך</h2>
         <p>הקשיבו להקלטה ההפוכה כמה פעמים וחקו אותה בקול. הבדיקה מתחילה מיד כשעוצרים.</p>
+        <p class="lock-hint">קודם מקליטים משפט בשלב 1</p>
       </div>
     </div>
     <button type="button" class="rec" id="rec2">
@@ -257,26 +329,27 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
       </span>
     </button>
     <div class="clip" id="clip2" hidden>
-      <canvas class="wave" id="wave2" aria-label="צורת הגל של הניסיון"></canvas>
+      <div class="wave-box"><canvas class="wave" id="wave2" aria-label="צורת הגל של הניסיון"></canvas></div>
       <div class="plays">
         <button type="button" class="play rev" data-clip="attempt">
           <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>כמו שהקלטתי
         </button>
         <button type="button" class="play fwd main" data-clip="attemptReversed">
-          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>הפוך (אמור להישמע כמו המקור)
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>להשמיע הפוך
         </button>
       </div>
+      <p class="note">כשהניסיון שלכם מתהפך, הוא אמור להישמע כמו המשפט המקורי.</p>
     </div>
   </section>
 
   <div class="step status" id="checking" hidden><span class="spinner"></span>בודק אם זה התהפך נכון…</div>
 
-  <section class="step result" id="result" hidden>
+  <section class="step result current" id="result" hidden>
     <div class="result-top">
       <div class="ring">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="10"/>
-          <circle class="val" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round"
+          <circle class="track" cx="50" cy="50" r="42" fill="none" stroke-width="11"/>
+          <circle class="val" cx="50" cy="50" r="42" fill="none" stroke-width="11" stroke-linecap="round"
                   stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
         </svg>
         <b id="score">0</b>
@@ -286,25 +359,37 @@ h1 .flip { display: inline-block; transform: scaleX(-1); color: var(--rev); }
         <p class="note">ציון מתוך 100</p>
       </div>
     </div>
-    <div class="rows">
-      <div class="row"><span>הכיוון נכון (הפוך מנצח את רגיל)</span><span id="rRel"></span></div>
-      <div class="row"><span>דמיון לצליל המקורי</span><span id="rAbs"></span></div>
+    <div class="metrics">
+      <div class="metric" id="mRel"><span>הכיוון נכון: ההפוך מנצח את הרגיל</span><b id="rRel"></b><span class="meter"><i></i></span></div>
+      <div class="metric" id="mAbs"><span>דמיון לצליל המקורי</span><b id="rAbs"></b><span class="meter"><i></i></span></div>
+    </div>
+    <div class="level-row">
+      <span>רמת קושי</span>
+      <div class="seg" role="group" aria-label="רמת קושי">
+        <button type="button" data-level="easy">קל</button>
+        <button type="button" data-level="normal">רגיל</button>
+        <button type="button" data-level="hard">קשה</button>
+      </div>
     </div>
     <div class="btns">
       <button type="button" class="btn primary" id="again">לנסות שוב</button>
       <button type="button" class="btn" id="fresh">משפט חדש</button>
     </div>
-    <p class="note">הבדיקה משווה צלילים, לא מילים: ספארי לא יודע לתמלל הקלטה שמורה. אם הציון נראה קשוח מדי, עברו לרמה „קל”.</p>
+    <p class="note">הבדיקה משווה צלילים, לא מילים. אם הציון נראה קשוח מדי, עברו לרמה „קל”.</p>
   </section>
-  <footer class="diag">
-    <button type="button" class="play" id="beep">
-      <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>בדיקת רמקול
-    </button>
-    <label class="note" id="micRow" hidden>מיקרופון:
-      <select id="micSel"></select>
-    </label>
-    <p class="note" id="diag"></p>
-  </footer>
+
+  <details class="tools">
+    <summary>בדיקות והגדרות</summary>
+    <div class="tools-body">
+      <button type="button" class="play" id="beep">
+        <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>בדיקת רמקול
+      </button>
+      <label class="note" id="micRow" hidden>מיקרופון:
+        <select id="micSel"></select>
+      </label>
+      <p class="note" id="diag"></p>
+    </div>
+  </details>
 </main>
 
 <script>
@@ -527,7 +612,7 @@ if (typeof module !== "undefined") module.exports = DSP;
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "5";
+  const VERSION = "6";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
@@ -573,6 +658,10 @@ if (typeof module !== "undefined") module.exports = DSP;
       g.fill();
     });
     g.globalAlpha = 1;
+    if (progress != null && progress > 0 && progress < 1) {
+      g.fillStyle = css("--ink");
+      g.fillRect(Math.round(progress * w) - 1, 0, 2, h);
+    }
   }
 
   const waves = {
@@ -602,6 +691,49 @@ if (typeof module !== "undefined") module.exports = DSP;
     btn.querySelector(".bar").hidden = !on;
     btn.querySelector(".rec-time").hidden = !on;
     if (!on) btn.querySelector(".halo").style.setProperty("--lvl", 1);
+    btn.closest(".step").classList.toggle("recording", on);
+  }
+
+  function syncStage() {
+    const stage = !state.clips.original ? 1 : state.lastResult ? 3 : 2;
+    document.querySelectorAll(".stepper li").forEach(li => {
+      const n = +li.dataset.stage;
+      li.classList.toggle("on", n === stage);
+      li.classList.toggle("done", n < stage);
+      if (n === stage) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    $("#step1").classList.toggle("current", stage === 1);
+    $("#step2").classList.toggle("current", stage === 2);
+  }
+
+  // A short burst of confetti in the two direction colours.
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = $("#confetti"), g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const colors = [css("--fwd"), css("--rev"), css("--good"), css("--rec")];
+    const parts = Array.from({ length: 140 }, () => ({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 80, y: innerHeight * 0.45,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 5,
+      r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
+      w: 6 + Math.random() * 6, h: 3 + Math.random() * 4,
+      c: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const t0 = performance.now();
+    const frame = (t) => {
+      const age = (t - t0) / 1000;
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      for (const p of parts) {
+        p.vy += 0.5; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+        g.globalAlpha = Math.max(0, 1 - age / 1.8);
+        g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        g.restore();
+      }
+      if (age < 1.8) requestAnimationFrame(frame); else g.clearRect(0, 0, innerWidth, innerHeight);
+    };
+    requestAnimationFrame(frame);
   }
 
   function updateSteps() {
@@ -613,6 +745,7 @@ if (typeof module !== "undefined") module.exports = DSP;
       setRecUI($("#rec1"), false, has1 ? "להקליט משפט אחר" : "להקליט");
       setRecUI($("#rec2"), false, has2 ? "לנסות שוב" : "להקליט ניסיון");
     }
+    syncStage();
     requestAnimationFrame(redrawAll);
   }
 
@@ -896,6 +1029,7 @@ if (typeof module !== "undefined") module.exports = DSP;
     $("#result").hidden = true;
     $("#checking").hidden = true;
     state.lastResult = null;
+    syncStage();
   }
 
   function analyze() {
@@ -906,12 +1040,12 @@ if (typeof module !== "undefined") module.exports = DSP;
       const r = DSP.compare(state.a16.original, state.a16.attempt);
       $("#checking").hidden = true;
       state.lastResult = r;
-      renderResult(r);
+      renderResult(r, true);
       $("#result").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, 60);
   }
 
-  function renderResult(r) {
+  function renderResult(r, fresh) {
     const score = Math.round(r.score * 100);
     const [great, close] = LEVELS[state.level];
     const tone = score >= great ? "--good" : score >= close ? "--close" : "--miss";
@@ -921,15 +1055,32 @@ if (typeof module !== "undefined") module.exports = DSP;
       : "עוד לא. הקשיבו שוב להקלטה ההפוכה";
     const el = $("#result");
     el.style.setProperty("--tone", css(tone));
-    $("#score").textContent = score;
+    const scoreEl = $("#score");
+    if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const t0 = performance.now();
+      const count = (t) => {
+        const k = Math.min(1, (t - t0) / 900), eased = 1 - Math.pow(1 - k, 3);
+        scoreEl.textContent = Math.round(score * eased);
+        if (k < 1 && state.lastResult === r) requestAnimationFrame(count);
+      };
+      requestAnimationFrame(count);
+    } else {
+      scoreEl.textContent = score;
+    }
     $("#verdict").textContent = text;
     $("#rRel").textContent = Math.round((r.relative || 0) * 100) + "%";
     $("#rAbs").textContent = Math.round((r.absolute || 0) * 100) + "%";
+    requestAnimationFrame(() => {
+      $("#mRel .meter i").style.width = Math.round((r.relative || 0) * 100) + "%";
+      $("#mAbs .meter i").style.width = Math.round((r.absolute || 0) * 100) + "%";
+    });
+    syncStage();
     el.hidden = false;
     const ring = el.querySelector(".val");
     ring.style.stroke = css(tone);
+    ring.classList.toggle("zero", score === 0);
     requestAnimationFrame(() => { ring.style.strokeDashoffset = (263.9 * (1 - score / 100)).toFixed(1); });
-    if (score >= great) navigator.vibrate?.(40);
+    if (score >= great && fresh) { navigator.vibrate?.(40); confetti(); }
   }
 
   // ---------- Microphone picker ----------
