@@ -20,6 +20,9 @@
    Colour story: blue is your phrase (step 1), green is your reversed attempt (step 2). */
 :root {
   --bg: #f2f5fa;
+  --bg-top: #e8effc;
+  --bg-bottom: #ecf6f0;
+  --wave-alpha: .55;
   --surface: #ffffff;
   --surface-2: #eef2f8;
   --ink: #0f1b2d;
@@ -43,6 +46,9 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0b1017;
+    --bg-top: #0d1524;
+    --bg-bottom: #0b1612;
+    --wave-alpha: .6;
     --surface: #141b25;
     --surface-2: #1c2531;
     --ink: #eef3f9;
@@ -71,16 +77,40 @@ body {
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
 }
+body { position: relative; }
+/* Ambient light: soft blue and green glows, plus a fine grain so flat areas don't look plastic. */
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(60vmax 40vmax at 110% -10%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 70%),
-    radial-gradient(50vmax 40vmax at -20% 110%, color-mix(in srgb, var(--green) 14%, transparent), transparent 70%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E"),
+    radial-gradient(70vmax 50vmax at 105% -5%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 65%),
+    radial-gradient(55vmax 45vmax at -15% 45%, color-mix(in srgb, var(--blue) 8%, transparent), transparent 70%),
+    radial-gradient(65vmax 50vmax at -10% 108%, color-mix(in srgb, var(--green) 20%, transparent), transparent 65%),
+    linear-gradient(180deg, var(--bg-top), var(--bg) 40%, var(--bg-bottom));
+  background-size: 180px 180px, auto, auto, auto, auto;
+  opacity: 1;
+}
+/* A sound-wave strip above the title, green fading into blue. */
+body::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: calc(env(safe-area-inset-top, 0px) + 14px); left: 0; right: 0; height: 56px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  opacity: var(--wave-alpha);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Crect x='3' y='43.8' width='4' height='52.3' rx='2'/%3E%3Crect x='13' y='38.7' width='4' height='62.6' rx='2'/%3E%3Crect x='23' y='40.5' width='4' height='58.9' rx='2'/%3E%3Crect x='33' y='39.8' width='4' height='60.3' rx='2'/%3E%3Crect x='43' y='43.9' width='4' height='52.2' rx='2'/%3E%3Crect x='53' y='43.7' width='4' height='52.6' rx='2'/%3E%3Crect x='63' y='31.0' width='4' height='77.9' rx='2'/%3E%3Crect x='73' y='29.7' width='4' height='80.7' rx='2'/%3E%3Crect x='83' y='55.0' width='4' height='30.0' rx='2'/%3E%3Crect x='93' y='39.5' width='4' height='61.1' rx='2'/%3E%3Crect x='103' y='28.7' width='4' height='82.6' rx='2'/%3E%3Crect x='113' y='25.5' width='4' height='89.0' rx='2'/%3E%3Crect x='123' y='29.5' width='4' height='81.0' rx='2'/%3E%3Crect x='133' y='46.4' width='4' height='47.1' rx='2'/%3E%3Crect x='143' y='57.1' width='4' height='25.8' rx='2'/%3E%3Crect x='153' y='48.1' width='4' height='43.8' rx='2'/%3E%3Crect x='163' y='43.8' width='4' height='52.3' rx='2'/%3E%3Crect x='173' y='60.3' width='4' height='19.3' rx='2'/%3E%3Crect x='183' y='39.0' width='4' height='61.9' rx='2'/%3E%3Crect x='193' y='26.7' width='4' height='86.5' rx='2'/%3E%3Crect x='203' y='18.1' width='4' height='103.8' rx='2'/%3E%3Crect x='213' y='22.9' width='4' height='94.3' rx='2'/%3E%3Crect x='223' y='48.5' width='4' height='42.9' rx='2'/%3E%3Crect x='233' y='52.6' width='4' height='34.8' rx='2'/%3E%3Crect x='243' y='55.0' width='4' height='30.0' rx='2'/%3E%3Crect x='253' y='59.6' width='4' height='20.9' rx='2'/%3E%3Crect x='263' y='50.9' width='4' height='38.2' rx='2'/%3E%3Crect x='273' y='41.1' width='4' height='57.9' rx='2'/%3E%3Crect x='283' y='32.5' width='4' height='75.0' rx='2'/%3E%3Crect x='293' y='20.1' width='4' height='99.8' rx='2'/%3E%3Crect x='303' y='22.5' width='4' height='95.1' rx='2'/%3E%3Crect x='313' y='50.9' width='4' height='38.1' rx='2'/%3E%3C/svg%3E"), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='140'%3E%3Crect x='3' y='43.8' width='4' height='52.3' rx='2'/%3E%3Crect x='13' y='38.7' width='4' height='62.6' rx='2'/%3E%3Crect x='23' y='40.5' width='4' height='58.9' rx='2'/%3E%3Crect x='33' y='39.8' width='4' height='60.3' rx='2'/%3E%3Crect x='43' y='43.9' width='4' height='52.2' rx='2'/%3E%3Crect x='53' y='43.7' width='4' height='52.6' rx='2'/%3E%3Crect x='63' y='31.0' width='4' height='77.9' rx='2'/%3E%3Crect x='73' y='29.7' width='4' height='80.7' rx='2'/%3E%3Crect x='83' y='55.0' width='4' height='30.0' rx='2'/%3E%3Crect x='93' y='39.5' width='4' height='61.1' rx='2'/%3E%3Crect x='103' y='28.7' width='4' height='82.6' rx='2'/%3E%3Crect x='113' y='25.5' width='4' height='89.0' rx='2'/%3E%3Crect x='123' y='29.5' width='4' height='81.0' rx='2'/%3E%3Crect x='133' y='46.4' width='4' height='47.1' rx='2'/%3E%3Crect x='143' y='57.1' width='4' height='25.8' rx='2'/%3E%3Crect x='153' y='48.1' width='4' height='43.8' rx='2'/%3E%3Crect x='163' y='43.8' width='4' height='52.3' rx='2'/%3E%3Crect x='173' y='60.3' width='4' height='19.3' rx='2'/%3E%3Crect x='183' y='39.0' width='4' height='61.9' rx='2'/%3E%3Crect x='193' y='26.7' width='4' height='86.5' rx='2'/%3E%3Crect x='203' y='18.1' width='4' height='103.8' rx='2'/%3E%3Crect x='213' y='22.9' width='4' height='94.3' rx='2'/%3E%3Crect x='223' y='48.5' width='4' height='42.9' rx='2'/%3E%3Crect x='233' y='52.6' width='4' height='34.8' rx='2'/%3E%3Crect x='243' y='55.0' width='4' height='30.0' rx='2'/%3E%3Crect x='253' y='59.6' width='4' height='20.9' rx='2'/%3E%3Crect x='263' y='50.9' width='4' height='38.2' rx='2'/%3E%3Crect x='273' y='41.1' width='4' height='57.9' rx='2'/%3E%3Crect x='283' y='32.5' width='4' height='75.0' rx='2'/%3E%3Crect x='293' y='20.1' width='4' height='99.8' rx='2'/%3E%3Crect x='303' y='22.5' width='4' height='95.1' rx='2'/%3E%3Crect x='313' y='50.9' width='4' height='38.1' rx='2'/%3E%3C/svg%3E"), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-size: 128px 56px, 100% 100%;
+  mask-size: 128px 56px, 100% 100%;
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
+  -webkit-mask-position: center, 0 0;
+  mask-position: center, 0 0;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 main {
   max-width: 540px;
   margin: 0 auto;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 84px);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -414,7 +444,7 @@ h1 .flip {
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "7";
+  const VERSION = "8";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
