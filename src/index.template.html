@@ -19,23 +19,23 @@
 /* Layout: an app-like single column. A stepper on top tells where you are; the active card is lifted.
    Colour story: blue is your phrase (step 1), green is your reversed attempt (step 2). */
 :root {
-  --bg: #f2f5fa;
-  --bg-top: #e8effc;
-  --bg-bottom: #ecf6f0;
-  --wave-alpha: .55;
+  --bg: #f4f7ff;
+  --bg-top: #e4edff;
+  --bg-bottom: #e3f6ea;
+  --wave-alpha: .9;
   --surface: #ffffff;
-  --surface-2: #eef2f8;
+  --surface-2: #edf2fd;
   --ink: #0f1b2d;
   --muted: #5a6678;
-  --line: #dfe5ef;
+  --line: #dce4f4;
   --blue: #2563eb;         /* fill: step 1 */
   --blue-ink: #1d4ed8;     /* text and lines in blue */
   --green: #16a34a;        /* fill: step 2 */
   --green-ink: #15803d;
   --on-fill: #ffffff;
-  --good: #15803d;
-  --close: #c98400;
-  --miss: #d23b3b;
+  --good: #16a34a;
+  --close: #2563eb;
+  --miss: #e0475b;
   --c: var(--blue);
   --c-ink: var(--blue-ink);
   --shadow: 0 1px 2px rgb(15 27 45 / .06), 0 14px 34px -14px rgb(15 27 45 / .22);
@@ -45,23 +45,23 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1017;
-    --bg-top: #0d1524;
-    --bg-bottom: #0b1612;
-    --wave-alpha: .6;
-    --surface: #141b25;
-    --surface-2: #1c2531;
+    --bg: #0a1120;
+    --bg-top: #0d1a36;
+    --bg-bottom: #0a1d17;
+    --wave-alpha: .9;
+    --surface: #121b2c;
+    --surface-2: #1a253a;
     --ink: #eef3f9;
     --muted: #9aa7b8;
-    --line: #273242;
+    --line: #25324a;
     --blue: #3468e8;
     --blue-ink: #8db0ff;
     --green: #1b9a52;
     --green-ink: #5fd892;
     --on-fill: #ffffff;
     --good: #4fd18b;
-    --close: #f3b53f;
-    --miss: #ff6b6b;
+    --close: #7fa6ff;
+    --miss: #ff7083;
     --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .65);
     color-scheme: dark;
   }
@@ -78,16 +78,14 @@ body {
   min-height: 100vh;
 }
 body { position: relative; }
-/* Ambient light: soft blue and green glows, plus a fine grain so flat areas don't look plastic. */
+/* Ambient light: soft blue and green glows over a blue-to-green wash. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E"),
-    radial-gradient(70vmax 50vmax at 105% -5%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 65%),
+    radial-gradient(70vmax 50vmax at 105% -5%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 65%),
     radial-gradient(55vmax 45vmax at -15% 45%, color-mix(in srgb, var(--blue) 8%, transparent), transparent 70%),
-    radial-gradient(65vmax 50vmax at -10% 108%, color-mix(in srgb, var(--green) 20%, transparent), transparent 65%),
+    radial-gradient(65vmax 50vmax at -10% 108%, color-mix(in srgb, var(--green) 24%, transparent), transparent 65%),
     linear-gradient(180deg, var(--bg-top), var(--bg) 40%, var(--bg-bottom));
-  background-size: 180px 180px, auto, auto, auto, auto;
   opacity: 1;
 }
 /* A sound-wave strip above the title, green fading into blue. */
@@ -141,7 +139,8 @@ h1 .flip {
 .stepper li::before { content: ""; height: 5px; border-radius: 3px; background: var(--line); transition: background .3s; }
 .stepper li[data-stage="1"] { --s: var(--blue); }
 .stepper li[data-stage="2"] { --s: var(--green); }
-.stepper li[data-stage="3"] { --s: var(--ink); }
+.stepper li[data-stage="3"] { --s: var(--green); }
+.stepper li[data-stage="3"].on::before { background: linear-gradient(90deg, var(--green), var(--blue)); }
 .stepper li.done::before { background: color-mix(in srgb, var(--s) 45%, var(--line)); }
 .stepper li.on { color: var(--ink); }
 .stepper li.on::before { background: var(--s); }
@@ -444,7 +443,7 @@ h1 .flip {
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "8";
+  const VERSION = "9";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
@@ -544,7 +543,7 @@ h1 .flip {
     const c = $("#confetti"), g = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
     c.width = innerWidth * dpr; c.height = innerHeight * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const colors = [css("--blue"), css("--green"), css("--blue-ink"), css("--green-ink"), css("--close")];
+    const colors = [css("--blue"), css("--green"), css("--blue-ink"), css("--green-ink"), "#ffffff"];
     const parts = Array.from({ length: 140 }, () => ({
       x: innerWidth / 2 + (Math.random() - 0.5) * 80, y: innerHeight * 0.45,
       vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 15 - 5,
