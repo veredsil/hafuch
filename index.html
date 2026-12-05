@@ -176,7 +176,7 @@ h1 .flip {
 .rec {
   appearance: none; border: 0; cursor: pointer; font: inherit;
   display: flex; align-items: center; gap: 16px; text-align: start;
-  width: 100%; padding: 12px 14px;
+  width: 100%; min-height: 96px; padding: 14px 16px;
   color: var(--on-fill);
   background: linear-gradient(135deg, color-mix(in srgb, var(--c) 88%, white), var(--c) 55%, color-mix(in srgb, var(--c) 80%, black));
   border-radius: 22px;
@@ -184,26 +184,26 @@ h1 .flip {
   transition: transform .12s, filter .2s;
 }
 .rec:active { transform: scale(.985); filter: brightness(.95); }
-.rec-dot { position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
+.rec-dot { position: relative; width: 76px; height: 76px; flex: none; display: grid; place-items: center; }
 .rec-dot .halo {
   position: absolute; inset: 0; border-radius: 50%;
   background: #fff; opacity: .22;
   transform: scale(var(--lvl, 1)); transition: transform 80ms linear;
 }
 .rec-dot .core {
-  width: 50px; height: 50px; border-radius: 50%; background: #fff;
+  width: 60px; height: 60px; border-radius: 50%; background: #fff;
   box-shadow: 0 4px 12px -4px rgb(0 0 0 / .35);
   display: grid; place-items: center; position: relative;
 }
 .rec-dot .core::after {
-  content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--c);
+  content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--c);
   transition: border-radius .2s;
 }
 .rec.on .rec-dot .core::after { border-radius: 5px; }
 .rec.on .rec-dot .halo { animation: breathe 1.6s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .35; } }
 .rec-text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-.rec-title { font: 700 1.15rem/1.2 var(--font-display); }
+.rec-title { font: 700 1.3rem/1.2 var(--font-display); }
 .rec-time { font: 500 0.85rem var(--font-display); opacity: .85; font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
 .bar { height: 5px; border-radius: 3px; background: rgb(255 255 255 / .3); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; }
@@ -213,17 +213,18 @@ h1 .flip {
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .wave-box { background: color-mix(in srgb, var(--c) 7%, var(--surface)); border-radius: 18px; padding: 12px 14px; }
 .wave { width: 100%; height: 70px; display: block; direction: ltr; }
-.plays { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.plays { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.plays .play.main { order: -1; }
 .play {
-  appearance: none; cursor: pointer; min-height: 48px;
+  appearance: none; cursor: pointer; min-height: 62px;
   border: 1.5px solid color-mix(in srgb, var(--c) 30%, var(--line)); background: var(--surface); color: var(--c-ink);
-  border-radius: 16px; padding: 10px 16px;
-  font: 700 0.98rem/1.2 var(--font-body);
+  border-radius: 18px; padding: 12px 16px;
+  font: 700 1.1rem/1.2 var(--font-body);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   transition: transform .12s, background .2s;
 }
 .play:active { transform: scale(.97); }
-.play .ico { width: 15px; height: 15px; flex: none; }
+.play .ico { width: 18px; height: 18px; flex: none; }
 .play.main { border-color: transparent; background: color-mix(in srgb, var(--c) 15%, var(--surface)); min-width: 0; }
 .play[aria-pressed="true"] { background: var(--c); color: var(--on-fill); border-color: var(--c); }
 
@@ -254,16 +255,16 @@ h1 .flip {
 #mRel i { background: var(--green); }
 #mAbs i { background: var(--blue); }
 .level-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 4px; }
 .seg button {
   appearance: none; border: 0; background: transparent; color: var(--muted);
-  font: 700 0.88rem var(--font-body); padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  font: 700 1rem var(--font-body); min-height: 46px; min-width: 64px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
 }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .btn {
-  appearance: none; cursor: pointer; border-radius: 16px; min-height: 50px; padding: 10px 14px;
-  font: 700 1.02rem var(--font-body); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  appearance: none; cursor: pointer; border-radius: 18px; min-height: 62px; padding: 12px 16px;
+  font: 700 1.15rem var(--font-body); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
   transition: transform .12s;
 }
 .btn:active { transform: scale(.97); }
@@ -272,12 +273,12 @@ h1 .flip {
 
 /* ----- tools / diagnostics ----- */
 .tools { color: var(--muted); font-size: 0.88rem; }
-.tools summary { cursor: pointer; font-weight: 700; padding: 6px 2px; list-style: none; display: flex; align-items: center; gap: 6px; }
+.tools summary { cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 10px 2px; list-style: none; display: flex; align-items: center; gap: 6px; }
 .tools summary::-webkit-details-marker { display: none; }
 .tools summary::before { content: "›"; display: inline-block; transition: transform .2s; font-size: 1.2em; line-height: 1; }
 .tools[open] summary::before { transform: rotate(-90deg); }
 .tools-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 2px 0; }
-#micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+#micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 #diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; word-break: break-word; }
 .note { font-size: 0.84rem; color: var(--muted); margin: 0; text-wrap: pretty; }
 .error {
@@ -641,7 +642,7 @@ if (typeof module !== "undefined") module.exports = DSP;
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "9";
+  const VERSION = "10";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
