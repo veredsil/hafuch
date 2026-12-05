@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>הפוך על הפוך</title>
-<meta name="description" content="מקליטים משפט, שומעים אותו מהסוף להתחלה, ומנסים להגיד אותו הפוך.">
+<title>Say It Backwards</title>
+<meta name="description" content="Record a phrase, hear it backwards, then try to say it backwards yourself.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="הפוך על הפוך">
+<meta name="apple-mobile-web-app-title" content="Backwards">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1017" media="(prefers-color-scheme: dark)">
@@ -123,7 +123,7 @@ h1 {
 }
 h1 .flip {
   display: inline-block;
-  background: linear-gradient(90deg, var(--green-ink), var(--blue-ink));
+  background: linear-gradient(90deg, var(--blue-ink), var(--green-ink));
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: flip 1s cubic-bezier(.7,-0.4,.3,1.4) .5s both;
 }
@@ -204,7 +204,7 @@ h1 .flip {
 @keyframes breathe { 50% { opacity: .35; } }
 .rec-text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .rec-title { font: 700 1.3rem/1.2 var(--font-display); }
-.rec-time { font: 500 0.85rem var(--font-display); opacity: .85; font-variant-numeric: tabular-nums; direction: ltr; text-align: right; }
+.rec-time { font: 500 0.85rem var(--font-display); opacity: .85; font-variant-numeric: tabular-nums; }
 .bar { height: 5px; border-radius: 3px; background: rgb(255 255 255 / .3); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; }
 
@@ -276,7 +276,7 @@ h1 .flip {
 .tools summary { cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 10px 2px; list-style: none; display: flex; align-items: center; gap: 6px; }
 .tools summary::-webkit-details-marker { display: none; }
 .tools summary::before { content: "›"; display: inline-block; transition: transform .2s; font-size: 1.2em; line-height: 1; }
-.tools[open] summary::before { transform: rotate(-90deg); }
+.tools[open] summary::before { transform: rotate(90deg); }
 .tools-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 8px 2px 0; }
 #micSel { font: inherit; max-width: 100%; margin-inline-start: 6px; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 #diag { direction: ltr; text-align: left; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; word-break: break-word; }
@@ -301,12 +301,12 @@ h1 .flip {
 <canvas id="confetti" aria-hidden="true"></canvas>
 <main>
   <header>
-    <h1>הפוך על <span class="flip">הפוך</span></h1>
-    <p class="lede">אומרים משפט, שומעים אותו מהסוף להתחלה, ומנסים לחקות את הג׳יבריש. אם הצלחתם, הניסיון שלכם מתהפך בחזרה למשפט המקורי.</p>
-    <ol class="stepper" aria-label="שלבי המשחק">
-      <li data-stage="1">מקליטים</li>
-      <li data-stage="2">אומרים הפוך</li>
-      <li data-stage="3">ציון</li>
+    <h1>Say it <span class="flip">backwards</span></h1>
+    <p class="lede">Say a phrase, hear it played backwards, and try to copy the gibberish. Get it right and your try flips back into the original phrase.</p>
+    <ol class="stepper" aria-label="Game steps">
+      <li data-stage="1">Record</li>
+      <li data-stage="2">Say it backwards</li>
+      <li data-stage="3">Score</li>
     </ol>
   </header>
 
@@ -316,26 +316,26 @@ h1 .flip {
     <div class="step-head">
       <span class="num">1</span>
       <div>
-        <h2>מקליטים משפט</h2>
-        <p>מילה או משפט קצר, עד 10 שניות. כדאי להתחיל ב־2–3 מילים.</p>
+        <h2>Record a phrase</h2>
+        <p>A word or a short phrase, up to 10 seconds. Two or three words is a good start.</p>
       </div>
     </div>
     <button type="button" class="rec" id="rec1">
       <span class="rec-dot"><span class="halo"></span><span class="core"></span></span>
       <span class="rec-text">
-        <span class="rec-title">להקליט</span>
+        <span class="rec-title">Record</span>
         <span class="bar" hidden><i></i></span>
         <span class="rec-time" hidden></span>
       </span>
     </button>
     <div class="clip" id="clip1" hidden>
-      <div class="wave-box"><canvas class="wave" id="wave1" aria-label="צורת הגל של המשפט"></canvas></div>
+      <div class="wave-box"><canvas class="wave" id="wave1" aria-label="Waveform of your phrase"></canvas></div>
       <div class="plays">
         <button type="button" class="play fwd" data-clip="original">
-          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>רגיל
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Play normally
         </button>
         <button type="button" class="play rev main" data-clip="originalReversed">
-          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>להשמיע הפוך
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>Play backwards
         </button>
       </div>
     </div>
@@ -345,34 +345,34 @@ h1 .flip {
     <div class="step-head">
       <span class="num">2</span>
       <div>
-        <h2>אומרים את זה הפוך</h2>
-        <p>הקשיבו להקלטה ההפוכה כמה פעמים וחקו אותה בקול. הבדיקה מתחילה מיד כשעוצרים.</p>
-        <p class="lock-hint">קודם מקליטים משפט בשלב 1</p>
+        <h2>Now say it backwards</h2>
+        <p>Listen to the backwards version a few times, then copy it out loud. Your score appears as soon as you stop.</p>
+        <p class="lock-hint">Record a phrase in step 1 first</p>
       </div>
     </div>
     <button type="button" class="rec" id="rec2">
       <span class="rec-dot"><span class="halo"></span><span class="core"></span></span>
       <span class="rec-text">
-        <span class="rec-title">להקליט ניסיון</span>
+        <span class="rec-title">Record my try</span>
         <span class="bar" hidden><i></i></span>
         <span class="rec-time" hidden></span>
       </span>
     </button>
     <div class="clip" id="clip2" hidden>
-      <div class="wave-box"><canvas class="wave" id="wave2" aria-label="צורת הגל של הניסיון"></canvas></div>
+      <div class="wave-box"><canvas class="wave" id="wave2" aria-label="Waveform of your try"></canvas></div>
       <div class="plays">
         <button type="button" class="play rev" data-clip="attempt">
-          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>כמו שהקלטתי
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>As I said it
         </button>
         <button type="button" class="play fwd main" data-clip="attemptReversed">
-          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>להשמיע הפוך
+          <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 1.5v11l-9-5.5z" fill="currentColor"/></svg>Play backwards
         </button>
       </div>
-      <p class="note">כשהניסיון שלכם מתהפך, הוא אמור להישמע כמו המשפט המקורי.</p>
+      <p class="note">Flipped around, your try should sound like the original phrase.</p>
     </div>
   </section>
 
-  <div class="step status" id="checking" hidden><span class="spinner"></span>בודק אם זה התהפך נכון…</div>
+  <div class="step status" id="checking" hidden><span class="spinner"></span>Checking if it flips back right…</div>
 
   <section class="step result current" id="result" hidden>
     <div class="result-top">
@@ -386,35 +386,35 @@ h1 .flip {
       </div>
       <div>
         <p class="verdict" id="verdict"></p>
-        <p class="note">ציון מתוך 100</p>
+        <p class="note">Score out of 100</p>
       </div>
     </div>
     <div class="metrics">
-      <div class="metric" id="mRel"><span>הכיוון נכון: ההפוך מנצח את הרגיל</span><b id="rRel"></b><span class="meter"><i></i></span></div>
-      <div class="metric" id="mAbs"><span>דמיון לצליל המקורי</span><b id="rAbs"></b><span class="meter"><i></i></span></div>
+      <div class="metric" id="mRel"><span>Right direction: flipped beats unflipped</span><b id="rRel"></b><span class="meter"><i></i></span></div>
+      <div class="metric" id="mAbs"><span>Sounds like the original</span><b id="rAbs"></b><span class="meter"><i></i></span></div>
     </div>
     <div class="level-row">
-      <span>רמת קושי</span>
-      <div class="seg" role="group" aria-label="רמת קושי">
-        <button type="button" data-level="easy">קל</button>
-        <button type="button" data-level="normal">רגיל</button>
-        <button type="button" data-level="hard">קשה</button>
+      <span>Difficulty</span>
+      <div class="seg" role="group" aria-label="Difficulty">
+        <button type="button" data-level="easy">Easy</button>
+        <button type="button" data-level="normal">Normal</button>
+        <button type="button" data-level="hard">Hard</button>
       </div>
     </div>
     <div class="btns">
-      <button type="button" class="btn primary" id="again">לנסות שוב</button>
-      <button type="button" class="btn" id="fresh">משפט חדש</button>
+      <button type="button" class="btn primary" id="again">Try again</button>
+      <button type="button" class="btn" id="fresh">New phrase</button>
     </div>
-    <p class="note">הבדיקה משווה צלילים, לא מילים. אם הציון נראה קשוח מדי, עברו לרמה „קל”.</p>
+    <p class="note">The check compares sounds, not words. If scores feel too strict, switch to Easy.</p>
   </section>
 
   <details class="tools">
-    <summary>בדיקות והגדרות</summary>
+    <summary>Tests and settings</summary>
     <div class="tools-body">
       <button type="button" class="play" id="beep">
-        <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>בדיקת רמקול
+        <svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5h3l4-3v10L5 9H2z" fill="currentColor"/></svg>Test speaker
       </button>
-      <label class="note" id="micRow" hidden>מיקרופון:
+      <label class="note" id="micRow" hidden>Microphone:
         <select id="micSel"></select>
       </label>
       <p class="note" id="diag"></p>
@@ -444,7 +444,7 @@ h1 .flip {
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "10";
+  const VERSION = "11";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
@@ -574,8 +574,8 @@ h1 .flip {
     $("#clip2").hidden = !has2;
     $("#step2").setAttribute("aria-disabled", String(!has1));
     if (!state.recording) {
-      setRecUI($("#rec1"), false, has1 ? "להקליט משפט אחר" : "להקליט");
-      setRecUI($("#rec2"), false, has2 ? "לנסות שוב" : "להקליט ניסיון");
+      setRecUI($("#rec1"), false, has1 ? "Record another phrase" : "Record");
+      setRecUI($("#rec2"), false, has2 ? "Try again" : "Record my try");
     }
     syncStage();
     requestAnimationFrame(redrawAll);
@@ -643,7 +643,7 @@ h1 .flip {
     showError("");
     stopPlayback();
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-      showError("הדפדפן לא תומך בהקלטה. צריך ספארי מעודכן (iOS 14.5 ומעלה) ועמוד בכתובת https.");
+      showError("This browser can't record. Use an up-to-date browser (on iPhone, iOS 14.5 or later) and open the page over https.");
       return;
     }
     // Level meter only. Created inside the tap so iOS lets it run; recording works without it.
@@ -663,8 +663,8 @@ h1 .flip {
     } catch (e) {
       meterCtx?.close?.();
       showError(e && e.name === "NotAllowedError"
-        ? "אין גישה למיקרופון. בספארי: לחצו על „aA” בשורת הכתובת › הגדרות אתר › מיקרופון › אפשר, ואז רעננו את העמוד."
-        : "לא הצלחתי לפתוח את המיקרופון: " + (e && e.message || e));
+        ? "No microphone access. Allow the microphone for this site in your browser settings (in Safari: tap aA in the address bar › Website Settings › Microphone › Allow), then reload the page."
+        : "Couldn't open the microphone: " + (e && e.message || e));
       return;
     }
 
@@ -678,7 +678,7 @@ h1 .flip {
     } catch (e) {
       stream.getTracks().forEach(t => t.stop());
       meterCtx?.close?.();
-      showError("לא הצלחתי להתחיל להקליט: " + (e && e.message || e));
+      showError("Couldn't start recording: " + (e && e.message || e));
       return;
     }
 
@@ -705,14 +705,14 @@ h1 .flip {
     state.recording = rec;
 
     const btn = which === "original" ? $("#rec1") : $("#rec2");
-    setRecUI(btn, true, "מקליט… לחצו לעצירה");
+    setRecUI(btn, true, "Recording… tap to stop");
     $(which === "original" ? "#step2" : "#step1").setAttribute("aria-disabled", "true");
 
     const tick = () => {
       if (state.recording !== rec) return;
       const t = (performance.now() - rec.t0) / 1000;
       btn.querySelector(".bar > i").style.width = Math.min(100, (t / MAX_SEC) * 100) + "%";
-      btn.querySelector(".rec-time").textContent = t.toFixed(1) + " / " + MAX_SEC + " שנ׳";
+      btn.querySelector(".rec-time").textContent = t.toFixed(1) + " / " + MAX_SEC + " s";
       if (rec.analyser) {
         rec.analyser.getFloatTimeDomainData(rec.meterBuf);
         let s = 0;
@@ -733,7 +733,7 @@ h1 .flip {
     state.recording = null;
     cancelAnimationFrame(rec.raf);
     const btn = rec.which === "original" ? $("#rec1") : $("#rec2");
-    setRecUI(btn, false, "מעבד…");
+    setRecUI(btn, false, "Processing…");
     try { rec.recorder.state !== "inactive" ? rec.recorder.stop() : finishRecording(rec); }
     catch { finishRecording(rec); }
   }
@@ -763,20 +763,20 @@ h1 .flip {
       if (peak < 0.002 && pcmPeak >= 0.002) { raw = DSP.resample(pcm, rec.pcmRate, PLAY_RATE); peak = pcmPeak; }
     }
     if (raw.length === 0) {
-      showError("לא הצלחתי לקרוא את ההקלטה. נסו שוב.");
+      showError("Couldn't read the recording. Please try again.");
       updateSteps();
       return;
     }
     if (raw.length < PLAY_RATE * 0.3) {
-      showError("ההקלטה קצרה מדי. לחצו פעם אחת כדי להתחיל, דברו, ולחצו שוב כדי לעצור.");
+      showError("That recording was too short. Tap once to start, speak, then tap again to stop.");
       updateSteps();
       return;
     }
     diag("rec", (rec.recorder.mimeType || "?").split(";")[0] + " " + (raw.length / PLAY_RATE).toFixed(1) + "s peak " + peak.toFixed(3) + " / pcm " + pcmPeak.toFixed(3));
     if (peak < 0.002) {
       showError(diagInfo.browser === "Mac" || diagInfo.browser === "desktop"
-        ? "ההקלטה יצאה שקטה לגמרי: הדפדפן קיבל אישור, אבל המחשב לא מעביר לו קול. במק: הגדרות המערכת › פרטיות ואבטחה › מיקרופון › להפעיל את הדפדפן ולהפעיל אותו מחדש. בכרום כדאי גם לבדוק בסמל המיקרופון בשורת הכתובת שנבחר המיקרופון הנכון."
-        : "ההקלטה יצאה שקטה לגמרי: המיקרופון לא קלט קול. בדקו שלא מחובר משהו אחר (למשל אוזניות) ונסו שוב.");
+        ? "The recording is completely silent: the browser has permission, but the computer isn't passing it any sound. On a Mac: System Settings › Privacy & Security › Microphone › turn on your browser and restart it. In Chrome, also check the mic icon in the address bar to make sure the right microphone is selected."
+        : "The recording is completely silent: the microphone picked up nothing. Check that nothing else (like headphones) is connected, then try again.");
       updateSteps();
       return;
     }
@@ -828,7 +828,7 @@ h1 .flip {
     if (started && started.catch) started.catch((e) => {
       diag("play", "blocked " + (e && e.name));
       if (state.playing === p) stopPlayback();
-      showError("הדפדפן לא נתן לנגן. לחצו שוב על כפתור הניגון.");
+      showError("The browser blocked playback. Tap the play button again.");
     });
     markPlaying();
     const tick = () => {
@@ -881,10 +881,10 @@ h1 .flip {
     const score = Math.round(r.score * 100);
     const [great, close] = LEVELS[state.level];
     const tone = score >= great ? "--good" : score >= close ? "--close" : "--miss";
-    const text = score >= great ? "יש! זה התהפך בחזרה למשפט"
-      : score >= close ? "קרוב! עוד ניסיון אחד"
-      : (r.relative === 0 && r.good > r.wrong) ? "נשמע כמו המשפט בכיוון הרגיל. נסו לחקות את ההקלטה ההפוכה"
-      : "עוד לא. הקשיבו שוב להקלטה ההפוכה";
+    const text = score >= great ? "Yes! It flipped back into your phrase"
+      : score >= close ? "Close! One more try"
+      : (r.relative === 0 && r.good > r.wrong) ? "That sounds like the phrase said forwards. Copy the backwards recording instead"
+      : "Not yet. Listen to the backwards version again";
     const el = $("#result");
     el.style.setProperty("--tone", css(tone));
     const scoreEl = $("#score");
@@ -923,12 +923,12 @@ h1 .flip {
       const sel = $("#micSel");
       sel.replaceChildren();
       const def = document.createElement("option");
-      def.value = ""; def.textContent = "ברירת המחדל של המחשב";
+      def.value = ""; def.textContent = "System default";
       sel.append(def);
       mics.forEach((d, i) => {
         if (d.deviceId === "default" || d.deviceId === "communications") return;
         const o = document.createElement("option");
-        o.value = d.deviceId; o.textContent = d.label || "מיקרופון " + (i + 1);
+        o.value = d.deviceId; o.textContent = d.label || "Microphone " + (i + 1);
         sel.append(o);
       });
       sel.value = state.micId;

@@ -1,6 +1,6 @@
-# הפוך על הפוך
+# Say It Backwards
 
-מקליטים משפט, שומעים אותו מהסוף להתחלה, ומנסים להגיד אותו הפוך. עובד בספארי באייפון.
+Record a phrase, hear it played backwards, then try to say it backwards yourself. Works in mobile Safari and Chrome.
 
-- `index.html`: האתר עצמו (קובץ אחד).
-- `src/`: הקוד המקורי. אחרי עריכה: `python3 build.py`.
+- `index.html`: the whole site in one file.
+- `src/`: the source. After editing, run `python3 build.py` to rebuild `index.html`.
