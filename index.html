@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Back Too Back</title>
+<title>Back 2 Back</title>
 <meta name="description" content="Record a phrase, hear it backwards, then try to say it backwards yourself.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Back Too Back">
+<meta name="apple-mobile-web-app-title" content="Back 2 Back">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f5fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1017" media="(prefers-color-scheme: dark)">
@@ -120,6 +120,10 @@ header { display: flex; flex-direction: column; gap: 6px; }
 h1 {
   font: 900 clamp(2.3rem, 11vw, 3rem)/0.95 var(--font-display);
   margin: 0; letter-spacing: -0.02em;
+}
+h1 .two {
+  background: linear-gradient(135deg, var(--blue-ink), var(--green-ink));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 h1 .flip {
   display: inline-block;
@@ -301,7 +305,7 @@ h1 .flip {
 <canvas id="confetti" aria-hidden="true"></canvas>
 <main>
   <header>
-    <h1>Back Too <span class="flip">Back</span></h1>
+    <h1>Back <span class="two">2</span> <span class="flip">Back</span></h1>
     <p class="lede">Say a phrase, hear it played backwards, and try to copy the gibberish. Get it right and your try flips back into the original phrase.</p>
     <ol class="stepper" aria-label="Game steps">
       <li data-stage="1">Record</li>
@@ -642,7 +646,7 @@ if (typeof module !== "undefined") module.exports = DSP;
   if (!LEVELS[state.level]) state.level = "normal";
 
   // ---------- UI helpers ----------
-  const VERSION = "12";
+  const VERSION = "13";
   const diagInfo = { v: "v" + VERSION, browser: /CriOS/.test(navigator.userAgent) ? "Chrome iOS" : /FxiOS/.test(navigator.userAgent) ? "Firefox iOS" : /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "iOS" : /Mac/.test(navigator.userAgent) ? "Mac" : "desktop" };
   function diag(key, value) {
     if (key) diagInfo[key] = value;
